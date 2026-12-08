@@ -264,9 +264,67 @@ textarea {
   height: 100%;
   object-fit: cover;
   object-position: center;
-  opacity: 0.92;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 0.9s ease, transform 5.5s ease;
   mask-image: linear-gradient(to left, rgba(0, 0, 0, 1) 52%, rgba(0, 0, 0, 0) 98%);
   -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 1) 52%, rgba(0, 0, 0, 0) 98%);
+}
+
+.hero-bg-photo.active {
+  opacity: 0.94;
+  transform: scale(1);
+}
+
+.hero-right-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.hero-slider-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(9, 54, 31, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 5px 10px;
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+}
+
+.hero-slider-arrow {
+  background: none;
+  border: none;
+  color: #fce29c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 2px;
+}
+
+.hero-slider-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hero-slider-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  padding: 0;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.hero-slider-dot.active {
+  width: 22px;
+  background: #e5b342;
 }
 
 .hero-overlay {

@@ -5,6 +5,8 @@ import {
   BookOpen,
   Building2,
   Calendar,
+  ChevronLeft,
+  ChevronRight,
   FileText,
   GraduationCap,
   HandHeart,
@@ -18,10 +20,41 @@ import { formatEthiopianDate, type Announcement, type PlatformAnalytics } from '
 import { useApp } from '../context/AppContext.tsx';
 import { api } from '../lib/api.ts';
 
+const HERO_SLIDES = [
+  {
+    src: '/images/cathedral-hero.jpg',
+    captionAm: 'መንበረ ጸባዖት ቅድስት ሥላሴ ካቴድራል · አዲስ አበባ',
+    captionEn: 'Holy Trinity Cathedral · Addis Ababa',
+  },
+  {
+    src: '/images/hero-lalibela.jpg',
+    captionAm: 'ቅዱስ ላሊበላ ቤተ ጊዮርጊስ · ሰሜን ወሎ',
+    captionEn: 'Bete Giyorgis Rock-Hewn Church · Lalibela',
+  },
+  {
+    src: '/images/login-bg.jpg',
+    captionAm: 'መንፈሳዊ አገልግሎትና ታማኝ አስተዳደር',
+    captionEn: 'Sacred Stewardship & Spiritual Heritage',
+  },
+  {
+    src: '/images/sunday-school.jpg',
+    captionAm: 'የሰንበት ትምህርት ቤት ወጣቶች ትምህርት',
+    captionEn: 'Senbet Timhirt Bet Youth Education',
+  },
+];
+
 export function HomePage() {
   const { user, lang, tr, setPage, setVerifyModalOpen } = useApp();
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [analytics, setAnalytics] = useState<PlatformAnalytics | null>(null);
+  const [slideIndex, setSlideIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 5500);
+    return () => clearInterval(timer);
+  }, []);
 
   const isStaff = Boolean(
     user && ['NATIONAL_ADMIN', 'DIOCESE_ADMIN', 'PARISH_ADMIN', 'TEACHER'].includes(user.role),
@@ -86,13 +119,16 @@ export function HomePage() {
 
   return (
     <div>
-      {/* Hero Banner matching uploaded mockup */}
+      {/* Hero Banner Slideshow */}
       <section className="hero-wrapper">
-        <img
-          src="/images/cathedral-hero.jpg"
-          alt="Ethiopian Orthodox Tewahedo Cathedral"
-          className="hero-bg-photo"
-        />
+        {HERO_SLIDES.map((slide, idx) => (
+          <img
+            key={slide.src}
+            src={slide.src}
+            alt={slide.captionEn}
+            className={`hero-bg-photo ${idx === slideIndex ? 'active' : ''}`}
+          />
+        ))}
         <div className="hero-overlay" />
 
         <div className="container hero-content">
@@ -126,7 +162,46 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="hero-verse-badge">{tr('heroVerse')}</div>
+          <div className="hero-right-controls">
+            <div className="hero-verse-badge">
+              <div>{tr('heroVerse')}</div>
+              <div style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.85)', marginTop: 4 }}>
+                {lang === 'am' ? HERO_SLIDES[slideIndex].captionAm : HERO_SLIDES[slideIndex].captionEn}
+              </div>
+            </div>
+
+            <div className="hero-slider-bar">
+              <button
+                type="button"
+                className="hero-slider-arrow"
+                onClick={() =>
+                  setSlideIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
+                }
+                aria-label="Previous slide"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <div className="hero-slider-dots">
+                {HERO_SLIDES.map((s, idx) => (
+                  <button
+                    key={s.src}
+                    type="button"
+                    className={`hero-slider-dot ${idx === slideIndex ? 'active' : ''}`}
+                    onClick={() => setSlideIndex(idx)}
+                    aria-label={`Slide ${idx + 1}`}
+                  />
+                ))}
+              </div>
+              <button
+                type="button"
+                className="hero-slider-arrow"
+                onClick={() => setSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length)}
+                aria-label="Next slide"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          </div>
         </div>
 
         <svg className="hero-wave" viewBox="0 0 1440 70" preserveAspectRatio="none">
