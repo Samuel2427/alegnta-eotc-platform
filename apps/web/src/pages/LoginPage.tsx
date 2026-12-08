@@ -25,7 +25,7 @@ import { useApp } from '../context/AppContext.tsx';
 import { api } from '../lib/api.ts';
 
 export function LoginPage() {
-  const { lang, setLang, theme, toggleTheme, tr, setPage, loginSuccess, setVerifyModalOpen } = useApp();
+  const { lang, setLang, theme, toggleTheme, tr, setPage, intendedPage, loginSuccess, setVerifyModalOpen } = useApp();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [parishes, setParishes] = useState<Parish[]>([]);
   const [email, setEmail] = useState('member@alegnta.org');
@@ -312,6 +312,14 @@ export function LoginPage() {
                 <span>{lang === 'am' ? 'አዲስ መዝገብ' : 'Register'}</span>
               </button>
             </div>
+
+            {intendedPage && (
+              <div className="alert-success" style={{ marginBottom: 12, textAlign: 'center' }}>
+                {lang === 'am'
+                  ? 'ይህንን አገልግሎት ለመጠቀም እባክዎ መጀመሪያ ይግቡ ወይም ይመዝገቡ።'
+                  : 'Please sign in or register first to access this service.'}
+              </div>
+            )}
 
             {error && (
               <div className="alert-error" style={{ marginBottom: 12 }}>

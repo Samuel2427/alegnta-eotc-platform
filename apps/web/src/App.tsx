@@ -14,7 +14,7 @@ function PageContent() {
     user && ['NATIONAL_ADMIN', 'DIOCESE_ADMIN', 'PARISH_ADMIN', 'TEACHER'].includes(user.role),
   );
 
-  if (page === 'login') {
+  if (page === 'login' || (!user && page !== 'home')) {
     return (
       <>
         <LoginPage />

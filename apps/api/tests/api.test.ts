@@ -114,13 +114,25 @@ describe('Alegnta EOTC National Platform API', () => {
   });
 
   it('supports charity donations and role-protected disbursement audit logging', async () => {
-    const list = await request('/api/charity/campaigns');
+    const unauthList = await request('/api/charity/campaigns');
+    assert.equal(unauthList.status, 401);
+
+    const memberLogin = await request('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: 'member@alegnta.org', password: 'Password123!' }),
+    });
+
+    const list = await request('/api/charity/campaigns', {
+      headers: { Authorization: `Bearer ${memberLogin.body.token}` },
+    });
     assert.equal(list.status, 200);
+    assert.equal(list.body.disbursements.length, 0);
     const campaignId = list.body.campaigns[0].id;
     const initialRaised = list.body.campaigns[0].raisedAmountEtb;
 
     const donate = await request(`/api/charity/campaigns/${campaignId}/donate`, {
       method: 'POST',
+      headers: { Authorization: `Bearer ${memberLogin.body.token}` },
       body: JSON.stringify({
         amountEtb: 1000,
         paymentMethod: 'CBE_BIRR',
@@ -132,10 +144,6 @@ describe('Alegnta EOTC National Platform API', () => {
     assert.equal(donate.body.raisedAmountEtb, initialRaised + 1000);
 
     // Member cannot disburse funds
-    const memberLogin = await request('/api/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email: 'member@alegnta.org', password: 'Password123!' }),
-    });
     const forbidden = await request(`/api/charity/campaigns/${campaignId}/disburse`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${memberLogin.body.token}` },

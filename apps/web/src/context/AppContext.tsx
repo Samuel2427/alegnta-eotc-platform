@@ -15,6 +15,7 @@ interface AppContextValue {
   tr: (key: string) => string;
   page: PageRoute;
   setPage: (page: PageRoute) => void;
+  intendedPage: PageRoute | null;
   loginSuccess: (token: string, user: User) => void;
   logout: () => void;
   authModalOpen: boolean;
@@ -30,7 +31,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [authLoading, setAuthLoading] = useState(true);
   const [lang, setLangState] = useState<LanguageCode>('am');
   const [theme, setTheme] = useState<ThemeMode>('day');
-  const [page, setPage] = useState<PageRoute>('home');
+  const [page, setPageState] = useState<PageRoute>('home');
+  const [intendedPage, setIntendedPage] = useState<PageRoute | null>(null);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -38,7 +40,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const toggleTheme = () => setTheme((prev) => (prev === 'day' ? 'night' : 'day'));
   const [authModalOpen, setAuthModalOpenState] = useState(false);
-  const [verifyModalOpen, setVerifyModalOpen] = useState(false);
+  const [verifyModalOpen, setVerifyModalOpenState] = useState(false);
+
+  const setPage = (next: PageRoute) => {
+    if (!user && next !== 'home' && next !== 'login') {
+      setIntendedPage(next);
+      setPageState('login');
+      return;
+    }
+    setPageState(next);
+  };
+
+  const setVerifyModalOpen = (open: boolean) => {
+    if (open && !user) {
+      setIntendedPage('home');
+      setPageState('login');
+      return;
+    }
+    setVerifyModalOpenState(open);
+  };
 
   useEffect(() => {
     const token = getStoredToken();
@@ -78,15 +98,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setStoredToken(token);
     setUser(nextUser);
     setAuthModalOpenState(false);
-    if (page === 'login') {
-      setPage('home');
-    }
+    const destination = intendedPage ?? (page === 'login' ? 'home' : page);
+    setIntendedPage(null);
+    setPageState(destination);
   };
 
   const logout = () => {
     setStoredToken(null);
     setUser(null);
-    if (page === 'portal') setPage('home');
+    setIntendedPage(null);
+    setPageState('home');
   };
 
   const tr = (key: string) => t(lang, key);
@@ -103,6 +124,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         tr,
         page,
         setPage,
+        intendedPage,
         loginSuccess,
         logout,
         authModalOpen,

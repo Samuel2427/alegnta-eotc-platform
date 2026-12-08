@@ -25,7 +25,7 @@ const VALID_METHODS: PaymentMethod[] = ['TELEBIRR', 'CBE_BIRR', 'CHAPA', 'BANK_T
 export function createCharityRouter(db: DatabaseSync): Router {
   const router = Router();
 
-  router.get('/campaigns', optionalAuth, (req: AuthenticatedRequest, res) => {
+  router.get('/campaigns', requireAuth, (req: AuthenticatedRequest, res) => {
     const { category, status } = req.query;
     const conditions: string[] = [];
     const params: string[] = [];
@@ -79,7 +79,8 @@ export function createCharityRouter(db: DatabaseSync): Router {
     res.json({ campaigns, disbursements });
   });
 
-  router.get('/campaigns/:id', (req, res) => {
+  router.get('/campaigns/:id', requireAuth, (req, res) => {
+    const campaignId = String(req.params.id);
     const campaign = db
       .prepare(
         `SELECT cc.id, cc.parish_id AS parishId, p.name AS parishName,
@@ -94,7 +95,7 @@ export function createCharityRouter(db: DatabaseSync): Router {
          LEFT JOIN dioceses d ON d.id = cc.diocese_id
          WHERE cc.id = ?`,
       )
-      .get(req.params.id);
+      .get(campaignId);
 
     if (!campaign) {
       res.status(404).json({ error: 'Charity campaign not found.' });
@@ -112,7 +113,7 @@ export function createCharityRouter(db: DatabaseSync): Router {
          ORDER BY created_at DESC
          LIMIT 20`,
       )
-      .all(req.params.id);
+      .all(campaignId);
 
     const disbursements = db
       .prepare(
@@ -124,7 +125,7 @@ export function createCharityRouter(db: DatabaseSync): Router {
          WHERE campaign_id = ?
          ORDER BY created_at DESC`,
       )
-      .all(req.params.id);
+      .all(campaignId);
 
     res.json({ campaign, donations, disbursements });
   });
@@ -194,7 +195,7 @@ export function createCharityRouter(db: DatabaseSync): Router {
     },
   );
 
-  router.post('/campaigns/:id/donate', optionalAuth, (req: AuthenticatedRequest, res) => {
+  router.post('/campaigns/:id/donate', requireAuth, (req: AuthenticatedRequest, res) => {
     const campaignId = String(req.params.id);
     const { amountEtb, paymentMethod, donorName, message } = req.body ?? {};
     const campaign = db

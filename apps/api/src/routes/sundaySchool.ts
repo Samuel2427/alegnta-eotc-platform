@@ -40,7 +40,7 @@ function mapEnrollment(row: EnrollmentRow) {
 export function createSundaySchoolRouter(db: DatabaseSync): Router {
   const router = Router();
 
-  router.get('/courses', optionalAuth, (req: AuthenticatedRequest, res) => {
+  router.get('/courses', requireAuth, (req: AuthenticatedRequest, res) => {
     const { track } = req.query;
     const conditions: string[] = [];
     const params: string[] = [];
@@ -79,7 +79,7 @@ export function createSundaySchoolRouter(db: DatabaseSync): Router {
     res.json({ courses });
   });
 
-  router.get('/courses/:id', optionalAuth, (req: AuthenticatedRequest, res) => {
+  router.get('/courses/:id', requireAuth, (req: AuthenticatedRequest, res) => {
     const courseId = String(req.params.id);
     const course = db
       .prepare(
