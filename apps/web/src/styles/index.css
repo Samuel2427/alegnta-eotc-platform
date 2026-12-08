@@ -1128,12 +1128,31 @@ td {
 }
 
 .login-screen-night .login-input-wrap {
-  background: #122d20;
-  border-color: #244d38;
+  background: #173c2a;
+  border: 1.5px solid #3f8762;
+}
+
+.login-screen-night .login-input-wrap:focus-within {
+  background: #1b4631;
+  border-color: #f2c357;
+  box-shadow: 0 0 0 3px rgba(242, 195, 87, 0.22);
 }
 
 .login-screen-night .login-input-wrap input {
-  color: #f5f1e4;
+  color: #ffffff;
+}
+
+.login-screen-night .login-input-wrap input::placeholder {
+  color: #a9c7b6;
+}
+
+.login-field-icon {
+  color: #5c6f62;
+  flex-shrink: 0;
+}
+
+.login-screen-night .login-field-icon {
+  color: #fce29c;
 }
 
 .login-card-title {

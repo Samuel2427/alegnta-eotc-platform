@@ -28,11 +28,11 @@ export function LoginPage() {
   const { lang, setLang, theme, toggleTheme, tr, setPage, intendedPage, loginSuccess, setVerifyModalOpen } = useApp();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [parishes, setParishes] = useState<Parish[]>([]);
-  const [email, setEmail] = useState('member@alegnta.org');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('+2519');
+  const [phone, setPhone] = useState('');
   const [parishId, setParishId] = useState('par-trinity');
   const [commitment, setCommitment] = useState('1500');
   const [error, setError] = useState('');
@@ -380,12 +380,12 @@ export function LoginPage() {
                   <span>{lang === 'am' ? 'ኢሜይል' : 'Email'}</span>
                 </label>
                 <div className="login-input-wrap">
-                  <Mail size={16} color="#5c6f62" />
+                  <Mail size={16} className="login-field-icon" />
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="member@alegnta.org"
+                    placeholder={lang === 'am' ? 'ኢሜይልዎን ያስገቡ' : 'Enter your email'}
                     required
                   />
                 </div>
@@ -397,12 +397,12 @@ export function LoginPage() {
                   <span>{lang === 'am' ? 'የይለፍ ቃል' : 'Password'}</span>
                 </label>
                 <div className="login-input-wrap">
-                  <Lock size={16} color="#5c6f62" />
+                  <Lock size={16} className="login-field-icon" />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••••"
+                    placeholder={lang === 'am' ? 'የይለፍ ቃል ያስገቡ' : 'Enter your password'}
                     required
                   />
                   <button
