@@ -147,17 +147,36 @@
   color: #fce29c;
 }
 
+[data-theme='night'] .field label {
+  color: #fce29c;
+}
+
 [data-theme='night'] .input,
 [data-theme='night'] .select,
 [data-theme='night'] .textarea {
-  background: #122d20;
-  color: #f7f3e8;
-  border-color: #2a5c43;
+  background: #163b29;
+  color: #ffffff;
+  border: 1.5px solid #3c825e;
+}
+
+[data-theme='night'] .input:focus,
+[data-theme='night'] .select:focus,
+[data-theme='night'] .textarea:focus {
+  background: #1c4a33;
+  color: #ffffff;
+  border-color: #f2c357;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(242, 195, 87, 0.22);
+}
+
+[data-theme='night'] .select option {
+  background: #0e2419;
+  color: #ffffff;
 }
 
 [data-theme='night'] .input::placeholder,
 [data-theme='night'] .textarea::placeholder {
-  color: #8ab09a;
+  color: #a9c7b6;
 }
 
 [data-theme='night'] th {
@@ -879,7 +898,7 @@ textarea {
 .textarea:focus {
   outline: 2px solid rgba(14, 91, 55, 0.25);
   border-color: var(--green-800);
-  background: var(--white);
+  background: var(--surface-card);
 }
 
 .chip-row {
