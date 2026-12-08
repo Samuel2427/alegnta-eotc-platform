@@ -1,0 +1,21 @@
+{
+  "name": "eotc-national-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Alegnta (አለኝታ) - National Digital Platform for Tithe & Offering Management, Church Charity Support, and Sunday School Education for the Ethiopian Orthodox Tewahedo Church",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c gold,green \"npm run dev --workspace=apps/api\" \"npm run dev --workspace=apps/web\"",
+    "dev:api": "npm run dev --workspace=apps/api",
+    "dev:web": "npm run dev --workspace=apps/web",
+    "build": "npm run build --workspace=packages/shared && npm run build --workspace=apps/api && npm run build --workspace=apps/web",
+    "test": "npm test --workspace=apps/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  }
+}
