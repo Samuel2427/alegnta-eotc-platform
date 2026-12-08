@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { CheckCircle2, Printer, X } from 'lucide-react';
+import QRCode from 'qrcode';
 import { useApp } from '../context/AppContext.tsx';
 
 export interface ReceiptData {
@@ -13,40 +15,47 @@ export interface ReceiptData {
   notes?: string | null;
 }
 
-function DeterministicQr({ code }: { code: string }) {
-  const size = 9;
-  const cells: boolean[] = [];
-  let hash = 2166136261;
-  for (let i = 0; i < code.length; i++) {
-    hash ^= code.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  for (let i = 0; i < size * size; i++) {
-    hash ^= i * 31;
-    hash = Math.imul(hash, 16777619);
-    const row = Math.floor(i / size);
-    const col = i % size;
-    const isCorner =
-      (row < 2 && col < 2) || (row < 2 && col >= size - 2) || (row >= size - 2 && col < 2);
-    cells.push(isCorner || (hash & 1) === 1);
+function RealQrCode({ code }: { code: string }) {
+  const [dataUrl, setDataUrl] = useState<string>('');
+
+  useEffect(() => {
+    let active = true;
+    const payload =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}/?verify=${encodeURIComponent(code)}`
+        : code;
+
+    QRCode.toDataURL(payload, {
+      width: 112,
+      margin: 1,
+      errorCorrectionLevel: 'M',
+      color: {
+        dark: '#0a4629',
+        light: '#ffffff',
+      },
+    })
+      .then((url) => {
+        if (active) setDataUrl(url);
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [code]);
+
+  if (!dataUrl) {
+    return <div style={{ width: 96, height: 96, background: '#fff' }} />;
   }
 
   return (
-    <svg width="88" height="88" viewBox={`0 0 ${size} ${size}`} aria-label={`QR ${code}`}>
-      <rect width={size} height={size} fill="#ffffff" />
-      {cells.map((filled, idx) =>
-        filled ? (
-          <rect
-            key={idx}
-            x={idx % size}
-            y={Math.floor(idx / size)}
-            width="0.92"
-            height="0.92"
-            fill="#0a4629"
-          />
-        ) : null,
-      )}
-    </svg>
+    <img
+      src={dataUrl}
+      alt={`QR Code for receipt ${code}`}
+      width={96}
+      height={96}
+      style={{ display: 'block', borderRadius: 4 }}
+    />
   );
 }
 
@@ -105,7 +114,7 @@ export function ReceiptModal({
                 borderRadius: 10,
               }}
             >
-              <DeterministicQr code={receipt.receiptCode} />
+              <RealQrCode code={receipt.receiptCode} />
             </div>
           </div>
 

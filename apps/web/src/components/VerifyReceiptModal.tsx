@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Search, X } from 'lucide-react';
 import { useApp } from '../context/AppContext.tsx';
 import { api } from '../lib/api.ts';
@@ -13,6 +13,20 @@ export function VerifyReceiptModal() {
   } | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const verifyParam = params.get('verify');
+    if (verifyParam) {
+      const cleaned = verifyParam.trim();
+      setCode(cleaned);
+      setVerifyModalOpen(true);
+      api
+        .verifyReceipt(cleaned)
+        .then(setResult)
+        .catch((err) => setError(err instanceof Error ? err.message : 'Receipt not found'));
+    }
+  }, [setVerifyModalOpen]);
 
   if (!verifyModalOpen) return null;
 
