@@ -24,31 +24,136 @@
 
 [data-theme='night'] {
   --cream-50: #11291d;
-  --cream-100: #081710;
-  --cream-200: #153324;
-  --ink-900: #f3efe2;
-  --ink-700: #d1ddd5;
-  --ink-500: #9cb2a4;
-  --border-soft: #1f4532;
-  --white: #0e2218;
-  --green-100: #153927;
-  --gold-100: #352910;
-  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 20px 45px rgba(0, 0, 0, 0.55);
+  --cream-100: #07150e;
+  --cream-200: #163827;
+  --ink-900: #f7f3e8;
+  --ink-700: #dce8e0;
+  --ink-500: #b6cabd;
+  --border-soft: #244f39;
+  --white: #0e2419;
+  --green-100: #163d2a;
+  --gold-100: #3a2b0d;
+  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.38);
+  --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.48);
+  --shadow-lg: 0 20px 45px rgba(0, 0, 0, 0.6);
 }
 
 [data-theme='night'] .topbar {
-  background: rgba(9, 28, 19, 0.94);
+  background: rgba(8, 25, 17, 0.95);
+  border-bottom-color: #1f4833;
 }
 
 [data-theme='night'] .hero-wave path {
-  fill: #081710;
+  fill: #07150e;
 }
 
 [data-theme='night'] .brand-title,
 [data-theme='night'] .card-title,
-[data-theme='night'] .stat-value {
+[data-theme='night'] .stat-value,
+[data-theme='night'] .feature-card h3,
+[data-theme='night'] .news-title,
+[data-theme='night'] .panel-soft-header {
+  color: #fce29c;
+}
+
+[data-theme='night'] .btn-green {
+  background: linear-gradient(135deg, #1ea364, #147a49);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(30, 163, 100, 0.34);
+}
+
+[data-theme='night'] .btn-green:hover {
+  background: linear-gradient(135deg, #24b872, #188c55);
+}
+
+[data-theme='night'] .btn-gold {
+  background: linear-gradient(135deg, #f2c357, #d69a24);
+  color: #081c12;
+  box-shadow: 0 6px 18px rgba(242, 195, 87, 0.28);
+}
+
+[data-theme='night'] .btn-gold:hover {
+  background: linear-gradient(135deg, #ffd166, #e5aa30);
+}
+
+[data-theme='night'] .btn-outline,
+[data-theme='night'] .lang-btn,
+[data-theme='night'] .icon-circle-btn {
+  background: #143324;
+  color: #f5efe0;
+  border-color: #2b5e44;
+}
+
+[data-theme='night'] .btn-outline:hover,
+[data-theme='night'] .lang-btn:hover,
+[data-theme='night'] .icon-circle-btn:hover {
+  background: #1b422f;
+  border-color: #e5b342;
+}
+
+[data-theme='night'] .nav-pill {
+  color: #dce8e0;
+}
+
+[data-theme='night'] .nav-pill:hover {
+  background: #173c2a;
+  color: #fce29c;
+}
+
+[data-theme='night'] .nav-pill.active {
+  background: linear-gradient(135deg, #f2c357, #d69a24);
+  color: #081c12;
+  box-shadow: 0 4px 14px rgba(242, 195, 87, 0.3);
+}
+
+[data-theme='night'] .choice-chip {
+  background: #133122;
+  color: #e3ede6;
+  border-color: #295941;
+}
+
+[data-theme='night'] .choice-chip.selected {
+  background: linear-gradient(135deg, #f2c357, #d69a24);
+  color: #081c12;
+  border-color: #f2c357;
+}
+
+[data-theme='night'] .service-tile {
+  background: #133122;
+  color: #f7f3e8;
+  border-color: #26543d;
+}
+
+[data-theme='night'] .service-tile:hover {
+  background: #193e2b;
+  border-color: #f2c357;
+}
+
+[data-theme='night'] .badge-green {
+  background: #17442e;
+  color: #93ecc0;
+}
+
+[data-theme='night'] .badge-gold {
+  background: #3d2c0a;
+  color: #fce29c;
+}
+
+[data-theme='night'] .input,
+[data-theme='night'] .select,
+[data-theme='night'] .textarea {
+  background: #122d20;
+  color: #f7f3e8;
+  border-color: #2a5c43;
+}
+
+[data-theme='night'] .input::placeholder,
+[data-theme='night'] .textarea::placeholder {
+  color: #8ab09a;
+}
+
+[data-theme='night'] th {
+  background: #122d20;
   color: #fce29c;
 }
 
@@ -1008,7 +1113,18 @@ td {
 }
 
 .login-screen-night .login-tab {
-  color: #c2d3c8;
+  color: #d1e0d7;
+}
+
+.login-screen-night .login-tab.active {
+  background: linear-gradient(135deg, #f2c357, #d69a24);
+  color: #081c12;
+  box-shadow: 0 4px 12px rgba(242, 195, 87, 0.3);
+}
+
+.login-screen-night .login-card .btn-green {
+  background: linear-gradient(135deg, #1ea364, #147a49);
+  color: #ffffff;
 }
 
 .login-screen-night .login-input-wrap {
