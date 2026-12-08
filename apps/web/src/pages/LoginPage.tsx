@@ -12,9 +12,11 @@ import {
   KeyRound,
   Lock,
   Mail,
+  Moon,
   Phone,
   Search,
   ShieldCheck,
+  Sun,
   User as UserIcon,
   UserPlus,
   Users,
@@ -62,6 +64,7 @@ export function LoginPage() {
   const [email, setEmail] = useState('member@alegnta.org');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [duskMode, setDuskMode] = useState(true);
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('+2519');
   const [parishId, setParishId] = useState('par-trinity');
@@ -114,10 +117,10 @@ export function LoginPage() {
   };
 
   return (
-    <div className="login-screen">
+    <div className={`login-screen ${duskMode ? '' : 'login-screen-bright'}`}>
       <img
-        src="/images/cathedral-hero.jpg"
-        alt="Holy Trinity Cathedral"
+        src="/images/login-bg.jpg"
+        alt="Ethiopian Orthodox Processional Cross and Holy Trinity Cathedral"
         className="login-bg-img"
       />
       <div className="login-bg-overlay" />
@@ -184,6 +187,26 @@ export function LoginPage() {
             >
               <Globe size={14} color="#e5b342" />
               <span>{lang === 'am' ? 'አማርኛ' : 'English'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setDuskMode((v) => !v)}
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: '50%',
+                border: '1px solid rgba(255,255,255,0.22)',
+                background: 'rgba(255,255,255,0.08)',
+                color: '#fff',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+              title="Toggle Twilight Contrast"
+            >
+              {duskMode ? <Moon size={15} /> : <Sun size={15} color="#fce29c" />}
             </button>
 
             <button

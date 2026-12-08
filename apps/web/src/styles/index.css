@@ -869,17 +869,28 @@ td {
   height: 100%;
   object-fit: cover;
   object-position: center;
-  opacity: 0.42;
+  opacity: 0.94;
 }
 
 .login-bg-overlay {
   position: absolute;
   inset: 0;
   background: linear-gradient(
-    110deg,
-    rgba(6, 40, 22, 0.92) 0%,
-    rgba(10, 62, 36, 0.72) 48%,
-    rgba(7, 45, 26, 0.85) 100%
+    95deg,
+    rgba(6, 36, 20, 0.42) 0%,
+    rgba(8, 48, 28, 0.72) 24%,
+    rgba(8, 44, 32, 0.34) 55%,
+    rgba(6, 34, 22, 0.62) 100%
+  );
+}
+
+.login-screen-bright .login-bg-overlay {
+  background: linear-gradient(
+    95deg,
+    rgba(6, 36, 20, 0.18) 0%,
+    rgba(8, 48, 28, 0.5) 26%,
+    rgba(8, 44, 32, 0.16) 55%,
+    rgba(6, 34, 22, 0.42) 100%
   );
 }
 
@@ -934,7 +945,14 @@ td {
 }
 
 .login-left {
-  max-width: 540px;
+  max-width: 560px;
+  padding-left: 115px;
+}
+
+@media (max-width: 1180px) {
+  .login-left {
+    padding-left: 0;
+  }
 }
 
 .login-pill-badge {
@@ -1011,14 +1029,14 @@ td {
   left: 50%;
   transform: translateX(-50%);
   z-index: 4;
-  width: 64px;
-  height: 64px;
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
   background: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 0 28px rgba(229, 179, 66, 0.65), 0 8px 24px rgba(0, 0, 0, 0.25);
 }
 
 .login-card {
