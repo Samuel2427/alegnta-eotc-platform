@@ -19,16 +19,24 @@ import { useApp } from '../context/AppContext.tsx';
 import { api } from '../lib/api.ts';
 
 export function HomePage() {
-  const { lang, tr, setPage, setVerifyModalOpen } = useApp();
+  const { user, lang, tr, setPage, setVerifyModalOpen } = useApp();
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [analytics, setAnalytics] = useState<PlatformAnalytics | null>(null);
 
+  const isStaff = Boolean(
+    user && ['NATIONAL_ADMIN', 'DIOCESE_ADMIN', 'PARISH_ADMIN', 'TEACHER'].includes(user.role),
+  );
+
   useEffect(() => {
     api.getAnnouncements().then((r) => setAnnouncements(r.announcements)).catch(() => {});
-    api.getAnalyticsOverview().then(setAnalytics).catch(() => {});
-  }, []);
+    if (isStaff) {
+      api.getAnalyticsOverview().then(setAnalytics).catch(() => {});
+    } else {
+      setAnalytics(null);
+    }
+  }, [isStaff]);
 
-  const quickServices = [
+  const memberServices = [
     {
       label: tr('svcTithe'),
       icon: <HandHeart size={24} color="#0e5b37" />,
@@ -45,6 +53,19 @@ export function HomePage() {
       action: () => setPage('sundaySchool'),
     },
     {
+      label: tr('svcKnowledge'),
+      icon: <BookOpen size={24} color="#1d4ed8" />,
+      action: () => setPage('sundaySchool'),
+    },
+    {
+      label: tr('svcSupport'),
+      icon: <Headphones size={24} color="#0e5b37" />,
+      action: () => setVerifyModalOpen(true),
+    },
+  ];
+
+  const staffExtraServices = [
+    {
       label: tr('svcReports'),
       icon: <FileText size={24} color="#15803d" />,
       action: () => setPage('reports'),
@@ -59,17 +80,9 @@ export function HomePage() {
       icon: <Users size={24} color="#0e5b37" />,
       action: () => setPage('portal'),
     },
-    {
-      label: tr('svcKnowledge'),
-      icon: <BookOpen size={24} color="#1d4ed8" />,
-      action: () => setPage('sundaySchool'),
-    },
-    {
-      label: tr('svcSupport'),
-      icon: <Headphones size={24} color="#0e5b37" />,
-      action: () => setVerifyModalOpen(true),
-    },
   ];
+
+  const quickServices = isStaff ? [...memberServices, ...staffExtraServices] : memberServices;
 
   return (
     <div>
@@ -105,9 +118,9 @@ export function HomePage() {
                 <span>{tr('heroPrimaryBtn')}</span>
                 <ArrowRight size={15} />
               </button>
-              <button type="button" className="btn btn-green" onClick={() => setPage('reports')}>
+              <button type="button" className="btn btn-green" onClick={() => setPage(isStaff ? 'reports' : 'charity')}>
                 <BookOpen size={15} />
-                <span>{tr('heroSecondaryBtn')}</span>
+                <span>{isStaff ? tr('heroSecondaryBtn') : tr('cardCharityTitle')}</span>
                 <ArrowRight size={15} />
               </button>
             </div>
@@ -186,23 +199,25 @@ export function HomePage() {
                 <Megaphone size={17} />
                 {tr('newsTitle')}
               </span>
-              <button
-                type="button"
-                onClick={() => setPage('reports')}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: '#fce29c',
-                  fontSize: '0.78rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 4,
-                }}
-              >
-                {tr('viewAll')} <ArrowRight size={13} />
-              </button>
+              {isStaff && (
+                <button
+                  type="button"
+                  onClick={() => setPage('reports')}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#fce29c',
+                    fontSize: '0.78rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                  }}
+                >
+                  {tr('viewAll')} <ArrowRight size={13} />
+                </button>
+              )}
             </div>
             <div className="news-list">
               {announcements.map((item) => (
@@ -247,7 +262,7 @@ export function HomePage() {
                 </div>
               </div>
 
-              {analytics && (
+              {isStaff && analytics && (
                 <div
                   style={{
                     background: 'rgba(255,255,255,0.12)',
@@ -277,8 +292,12 @@ export function HomePage() {
                 </div>
               )}
 
-              <button type="button" className="btn btn-gold" onClick={() => setPage('portal')}>
-                <span>{tr('blessingBtn')}</span>
+              <button
+                type="button"
+                className="btn btn-gold"
+                onClick={() => setPage(isStaff ? 'portal' : 'tithe')}
+              >
+                <span>{isStaff ? tr('blessingBtn') : tr('heroPrimaryBtn')}</span>
                 <ArrowRight size={15} />
               </button>
             </div>

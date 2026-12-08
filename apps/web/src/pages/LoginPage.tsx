@@ -104,19 +104,15 @@ export function LoginPage() {
             </button>
             <button type="button" onClick={() => setPage('tithe')}>
               <Users size={14} />
-              <span>{lang === 'am' ? 'አገልግሎቶች' : 'Services'}</span>
+              <span>{tr('navTithe')}</span>
             </button>
             <button type="button" onClick={() => setPage('sundaySchool')}>
               <BookOpen size={14} />
-              <span>{lang === 'am' ? 'የተለያዩ መረጃዎች' : 'Sunday School'}</span>
-            </button>
-            <button type="button" onClick={() => setPage('reports')}>
-              <FileText size={14} />
-              <span>{lang === 'am' ? 'ጥያቄዎች' : 'Reports'}</span>
+              <span>{tr('navSundaySchool')}</span>
             </button>
             <button type="button" onClick={() => setPage('charity')}>
               <Phone size={14} />
-              <span>{lang === 'am' ? 'ድጋፍ' : 'Support'}</span>
+              <span>{tr('navCharity')}</span>
             </button>
           </nav>
 

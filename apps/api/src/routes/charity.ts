@@ -25,7 +25,7 @@ const VALID_METHODS: PaymentMethod[] = ['TELEBIRR', 'CBE_BIRR', 'CHAPA', 'BANK_T
 export function createCharityRouter(db: DatabaseSync): Router {
   const router = Router();
 
-  router.get('/campaigns', (req, res) => {
+  router.get('/campaigns', optionalAuth, (req: AuthenticatedRequest, res) => {
     const { category, status } = req.query;
     const conditions: string[] = [];
     const params: string[] = [];
@@ -57,18 +57,24 @@ export function createCharityRouter(db: DatabaseSync): Router {
       )
       .all(...params);
 
-    const disbursements = db
-      .prepare(
-        `SELECT cd.id, cd.campaign_id AS campaignId, cc.title AS campaignTitle,
-                cd.amount_etb AS amountEtb, cd.recipient_group AS recipientGroup,
-                cd.purpose, cd.approved_by AS approvedBy, cd.reference_doc AS referenceDoc,
-                cd.ethiopian_date AS ethiopianDate, cd.created_at AS createdAt
-         FROM charity_disbursements cd
-         JOIN charity_campaigns cc ON cc.id = cd.campaign_id
-         ORDER BY cd.created_at DESC
-         LIMIT 25`,
-      )
-      .all();
+    const isStaff =
+      req.user &&
+      ['NATIONAL_ADMIN', 'DIOCESE_ADMIN', 'PARISH_ADMIN', 'TEACHER'].includes(req.user.role);
+
+    const disbursements = isStaff
+      ? db
+          .prepare(
+            `SELECT cd.id, cd.campaign_id AS campaignId, cc.title AS campaignTitle,
+                    cd.amount_etb AS amountEtb, cd.recipient_group AS recipientGroup,
+                    cd.purpose, cd.approved_by AS approvedBy, cd.reference_doc AS referenceDoc,
+                    cd.ethiopian_date AS ethiopianDate, cd.created_at AS createdAt
+             FROM charity_disbursements cd
+             JOIN charity_campaigns cc ON cc.id = cd.campaign_id
+             ORDER BY cd.created_at DESC
+             LIMIT 25`,
+          )
+          .all()
+      : [];
 
     res.json({ campaigns, disbursements });
   });

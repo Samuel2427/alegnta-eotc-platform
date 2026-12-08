@@ -55,13 +55,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
     setVerifyModalOpen,
   } = useApp();
 
+  const isStaff = Boolean(
+    user && ['NATIONAL_ADMIN', 'DIOCESE_ADMIN', 'PARISH_ADMIN', 'TEACHER'].includes(user.role),
+  );
+
   const navItems: Array<{ id: PageRoute; labelKey: string; icon: React.ReactNode }> = [
     { id: 'home', labelKey: 'navHome', icon: <Home size={15} /> },
     { id: 'tithe', labelKey: 'navTithe', icon: <Sparkles size={15} /> },
     { id: 'charity', labelKey: 'navCharity', icon: <HeartHandshake size={15} /> },
     { id: 'sundaySchool', labelKey: 'navSundaySchool', icon: <Calendar size={15} /> },
-    { id: 'reports', labelKey: 'navReports', icon: <BarChart3 size={15} /> },
-    { id: 'portal', labelKey: 'navPortal', icon: <Info size={15} /> },
+    ...(isStaff
+      ? [
+          { id: 'reports' as PageRoute, labelKey: 'navReports', icon: <BarChart3 size={15} /> },
+          { id: 'portal' as PageRoute, labelKey: 'navPortal', icon: <Info size={15} /> },
+        ]
+      : []),
   ];
 
   const todayEt = formatEthiopianDate(new Date(), lang);
@@ -126,7 +134,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   className="btn btn-green btn-sm"
-                  onClick={() => setPage('portal')}
+                  onClick={() => setPage(isStaff ? 'portal' : 'tithe')}
                   title={user.email}
                 >
                   <UserIcon size={14} />

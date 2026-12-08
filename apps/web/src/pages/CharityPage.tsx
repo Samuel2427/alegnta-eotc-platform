@@ -90,6 +90,10 @@ export function CharityPage() {
     }
   };
 
+  const isStaff = Boolean(
+    user && ['NATIONAL_ADMIN', 'DIOCESE_ADMIN', 'PARISH_ADMIN', 'TEACHER'].includes(user.role),
+  );
+
   return (
     <div className="container page-shell">
       <div className="page-header">
@@ -131,7 +135,11 @@ export function CharityPage() {
             100,
             Math.round((cam.raisedAmountEtb / Math.max(1, cam.targetAmountEtb)) * 100),
           );
-          return (
+          const isStaff = Boolean(
+    user && ['NATIONAL_ADMIN', 'DIOCESE_ADMIN', 'PARISH_ADMIN', 'TEACHER'].includes(user.role),
+  );
+
+  return (
             <article key={cam.id} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                 <span className="badge badge-gold">
@@ -199,49 +207,51 @@ export function CharityPage() {
         })}
       </div>
 
-      {/* Transparent Disbursement Audit Log */}
-      <section className="card">
-        <h2 className="card-title">
-          <FileCheck2 size={20} />
-          <span>{tr('disbursementAudit')}</span>
-        </h2>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{lang === 'am' ? 'ቀን (ዓ.ም.)' : 'Ethiopian Date'}</th>
-                <th>{lang === 'am' ? 'መርሐ ግብር' : 'Campaign'}</th>
-                <th>{lang === 'am' ? 'ተቀባይ እና ዓላማ' : 'Recipient & Purpose'}</th>
-                <th>{lang === 'am' ? 'ወጪ መጠን' : 'Amount Disbursed'}</th>
-                <th>{lang === 'am' ? 'ያጸደቀው / ሰነድ' : 'Approved By / Ref'}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {disbursements.map((d) => (
-                <tr key={d.id}>
-                  <td>{d.ethiopianDate}</td>
-                  <td>
-                    <strong>{d.campaignTitle}</strong>
-                  </td>
-                  <td>
-                    <div style={{ fontWeight: 700 }}>{d.recipientGroup}</div>
-                    <div style={{ fontSize: '0.78rem', color: '#5c6f62' }}>{d.purpose}</div>
-                  </td>
-                  <td>
-                    <strong style={{ color: '#0e5b37' }}>{d.amountEtb.toLocaleString()} ETB</strong>
-                  </td>
-                  <td>
-                    <div>{d.approvedBy}</div>
-                    <span className="badge badge-green" style={{ marginTop: 4, fontFamily: 'monospace' }}>
-                      {d.referenceDoc}
-                    </span>
-                  </td>
+      {/* Transparent Disbursement Audit Log (Staff / Admin only) */}
+      {isStaff && disbursements.length > 0 && (
+        <section className="card">
+          <h2 className="card-title">
+            <FileCheck2 size={20} />
+            <span>{tr('disbursementAudit')}</span>
+          </h2>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>{lang === 'am' ? 'ቀን (ዓ.ም.)' : 'Ethiopian Date'}</th>
+                  <th>{lang === 'am' ? 'መርሐ ግብር' : 'Campaign'}</th>
+                  <th>{lang === 'am' ? 'ተቀባይ እና ዓላማ' : 'Recipient & Purpose'}</th>
+                  <th>{lang === 'am' ? 'ወጪ መጠን' : 'Amount Disbursed'}</th>
+                  <th>{lang === 'am' ? 'ያጸደቀው / ሰነድ' : 'Approved By / Ref'}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+              </thead>
+              <tbody>
+                {disbursements.map((d) => (
+                  <tr key={d.id}>
+                    <td>{d.ethiopianDate}</td>
+                    <td>
+                      <strong>{d.campaignTitle}</strong>
+                    </td>
+                    <td>
+                      <div style={{ fontWeight: 700 }}>{d.recipientGroup}</div>
+                      <div style={{ fontSize: '0.78rem', color: '#5c6f62' }}>{d.purpose}</div>
+                    </td>
+                    <td>
+                      <strong style={{ color: '#0e5b37' }}>{d.amountEtb.toLocaleString()} ETB</strong>
+                    </td>
+                    <td>
+                      <div>{d.approvedBy}</div>
+                      <span className="badge badge-green" style={{ marginTop: 4, fontFamily: 'monospace' }}>
+                        {d.referenceDoc}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       {/* Donate Modal */}
       {selectedCampaign && (

@@ -9,7 +9,10 @@ import { SundaySchoolPage } from './pages/SundaySchoolPage.tsx';
 import { TitheOfferingPage } from './pages/TitheOfferingPage.tsx';
 
 function PageContent() {
-  const { page } = useApp();
+  const { page, user } = useApp();
+  const isStaff = Boolean(
+    user && ['NATIONAL_ADMIN', 'DIOCESE_ADMIN', 'PARISH_ADMIN', 'TEACHER'].includes(user.role),
+  );
 
   if (page === 'login') {
     return (
@@ -31,9 +34,9 @@ function PageContent() {
       case 'sundaySchool':
         return <SundaySchoolPage />;
       case 'reports':
-        return <ReportsPortalPage initialTab="reports" />;
+        return isStaff ? <ReportsPortalPage initialTab="reports" /> : <HomePage />;
       case 'portal':
-        return <ReportsPortalPage initialTab="portal" />;
+        return isStaff ? <ReportsPortalPage initialTab="portal" /> : <HomePage />;
       default:
         return <HomePage />;
     }

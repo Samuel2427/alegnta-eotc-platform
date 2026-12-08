@@ -6,19 +6,24 @@ import { requireAuth, requireRole } from '../auth/crypto.js';
 export function createChurchesRouter(db: DatabaseSync): Router {
   const router = Router();
 
-  router.get('/dioceses', (_req, res) => {
-    const rows = db
-      .prepare(
-        `SELECT d.id, d.name, d.name_am AS nameAm, d.region, d.archbishop_name AS archbishopName,
-                COUNT(p.id) AS parishCount
-         FROM dioceses d
-         LEFT JOIN parishes p ON p.diocese_id = d.id
-         GROUP BY d.id
-         ORDER BY d.name ASC`,
-      )
-      .all();
-    res.json({ dioceses: rows });
-  });
+  router.get(
+    '/dioceses',
+    requireAuth,
+    requireRole('NATIONAL_ADMIN', 'DIOCESE_ADMIN', 'PARISH_ADMIN', 'TEACHER'),
+    (_req, res) => {
+      const rows = db
+        .prepare(
+          `SELECT d.id, d.name, d.name_am AS nameAm, d.region, d.archbishop_name AS archbishopName,
+                  COUNT(p.id) AS parishCount
+           FROM dioceses d
+           LEFT JOIN parishes p ON p.diocese_id = d.id
+           GROUP BY d.id
+           ORDER BY d.name ASC`,
+        )
+        .all();
+      res.json({ dioceses: rows });
+    },
+  );
 
   router.get('/parishes', (req, res) => {
     const { dioceseId, search } = req.query;
@@ -51,34 +56,39 @@ export function createChurchesRouter(db: DatabaseSync): Router {
     res.json({ parishes: rows });
   });
 
-  router.get('/parishes/:id/summary', (req, res) => {
-    const parish = db
-      .prepare(
-        `SELECT p.id, p.diocese_id AS dioceseId, d.name AS dioceseName,
-                p.name, p.name_am AS nameAm, p.city, p.tabot_name AS tabotName,
-                p.priest_in_charge AS priestInCharge, p.member_count AS memberCount
-         FROM parishes p
-         JOIN dioceses d ON d.id = p.diocese_id
-         WHERE p.id = ?`,
-      )
-      .get(req.params.id);
+  router.get(
+    '/parishes/:id/summary',
+    requireAuth,
+    requireRole('NATIONAL_ADMIN', 'DIOCESE_ADMIN', 'PARISH_ADMIN', 'TEACHER'),
+    (req, res) => {
+      const parish = db
+        .prepare(
+          `SELECT p.id, p.diocese_id AS dioceseId, d.name AS dioceseName,
+                  p.name, p.name_am AS nameAm, p.city, p.tabot_name AS tabotName,
+                  p.priest_in_charge AS priestInCharge, p.member_count AS memberCount
+           FROM parishes p
+           JOIN dioceses d ON d.id = p.diocese_id
+           WHERE p.id = ?`,
+        )
+        .get(String(req.params.id));
 
-    if (!parish) {
-      res.status(404).json({ error: 'Parish not found' });
-      return;
-    }
+      if (!parish) {
+        res.status(404).json({ error: 'Parish not found' });
+        return;
+      }
 
-    const totals = db
-      .prepare(
-        `SELECT COALESCE(SUM(amount_etb), 0) AS totalContributionsEtb,
-                COUNT(*) AS contributionCount
-         FROM contributions
-         WHERE parish_id = ?`,
-      )
-      .get(req.params.id);
+      const totals = db
+        .prepare(
+          `SELECT COALESCE(SUM(amount_etb), 0) AS totalContributionsEtb,
+                  COUNT(*) AS contributionCount
+           FROM contributions
+           WHERE parish_id = ?`,
+        )
+        .get(String(req.params.id));
 
-    res.json({ parish, totals });
-  });
+      res.json({ parish, totals });
+    },
+  );
 
   router.post(
     '/parishes',

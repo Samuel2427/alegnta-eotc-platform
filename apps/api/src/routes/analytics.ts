@@ -1,10 +1,15 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { Router } from 'express';
+import { requireAuth, requireRole } from '../auth/crypto.js';
 
 export function createAnalyticsRouter(db: DatabaseSync): Router {
   const router = Router();
 
-  router.get('/overview', (_req, res) => {
+  router.get(
+    '/overview',
+    requireAuth,
+    requireRole('NATIONAL_ADMIN', 'DIOCESE_ADMIN', 'PARISH_ADMIN', 'TEACHER'),
+    (_req, res) => {
     const titheRow = db
       .prepare("SELECT COALESCE(SUM(amount_etb), 0) AS total FROM contributions WHERE type = 'TITHE'")
       .get() as { total: number };
@@ -88,7 +93,8 @@ export function createAnalyticsRouter(db: DatabaseSync): Router {
       monthlyTrends: monthlyTrends.map((m) => ({ ...m, charityEtb: 0 })),
       topParishes,
     });
-  });
+    },
+  );
 
   return router;
 }
