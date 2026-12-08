@@ -327,7 +327,7 @@ export function TitheOfferingPage() {
           </div>
 
           {!user ? (
-            <div style={{ padding: '26px 12px', textAlign: 'center', color: '#5c6f62' }}>
+            <div style={{ padding: '26px 12px', textAlign: 'center', color: 'var(--ink-500)' }}>
               <p>
                 {lang === 'am'
                   ? 'ያለፉትን የአሥራት ደረሰኞችዎን ለማየት ይግቡ። ወይም የማንኛውንም ደረሰኝ ትክክለኛነት ከላይ ያረጋግጡ።'
@@ -338,7 +338,7 @@ export function TitheOfferingPage() {
               </button>
             </div>
           ) : contributions.length === 0 ? (
-            <p style={{ color: '#5c6f62' }}>
+            <p style={{ color: 'var(--ink-500)' }}>
               {lang === 'am' ? 'እስካሁን የተመዘገበ ስጦታ የለም።' : 'No contributions recorded yet.'}
             </p>
           ) : (
@@ -357,14 +357,14 @@ export function TitheOfferingPage() {
                     <tr key={c.id}>
                       <td>
                         <span className="badge badge-green">{typeLabelMap[c.type]}</span>
-                        <div style={{ fontSize: '0.73rem', color: '#5c6f62', marginTop: 3 }}>
+                        <div style={{ fontSize: '0.73rem', color: 'var(--ink-500)', marginTop: 3 }}>
                           {c.ethiopianDate}
                         </div>
                       </td>
                       <td>{lang === 'am' ? c.parishNameAm || c.parishName : c.parishName}</td>
                       <td>
                         <strong>{c.amountEtb.toLocaleString()} ETB</strong>
-                        <div style={{ fontSize: '0.73rem', color: '#5c6f62' }}>{c.paymentMethod}</div>
+                        <div style={{ fontSize: '0.73rem', color: 'var(--ink-500)' }}>{c.paymentMethod}</div>
                       </td>
                       <td>
                         <button
@@ -385,7 +385,7 @@ export function TitheOfferingPage() {
                             })
                           }
                         >
-                          <CheckCircle2 size={13} color="#0e5b37" />
+                          <CheckCircle2 size={13} color="var(--green-accent)" />
                           <span>{c.receiptCode}</span>
                         </button>
                       </td>

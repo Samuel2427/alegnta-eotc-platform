@@ -35,7 +35,7 @@ export function VerifyReceiptModal() {
     <div className="modal-backdrop" onClick={() => setVerifyModalOpen(false)}>
       <div className="modal-box" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-          <h2 style={{ margin: 0, color: '#0a4629', fontSize: '1.2rem' }}>{tr('verifyReceipt')}</h2>
+          <h2 style={{ margin: 0, color: 'var(--heading-accent)', fontSize: '1.2rem' }}>{tr('verifyReceipt')}</h2>
           <button className="icon-circle-btn" onClick={() => setVerifyModalOpen(false)}>
             <X size={18} />
           </button>

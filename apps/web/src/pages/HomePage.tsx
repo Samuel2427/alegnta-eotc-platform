@@ -72,7 +72,7 @@ export function HomePage() {
   const memberServices = [
     {
       label: tr('svcTithe'),
-      icon: <HandHeart size={24} color="#0e5b37" />,
+      icon: <HandHeart size={24} color="var(--green-accent)" />,
       action: () => setPage('tithe'),
     },
     {
@@ -82,17 +82,17 @@ export function HomePage() {
     },
     {
       label: tr('svcSunday'),
-      icon: <GraduationCap size={24} color="#1f6feb" />,
+      icon: <GraduationCap size={24} color="#3b82f6" />,
       action: () => setPage('sundaySchool'),
     },
     {
       label: tr('svcKnowledge'),
-      icon: <BookOpen size={24} color="#1d4ed8" />,
+      icon: <BookOpen size={24} color="#60a5fa" />,
       action: () => setPage('sundaySchool'),
     },
     {
       label: tr('svcSupport'),
-      icon: <Headphones size={24} color="#0e5b37" />,
+      icon: <Headphones size={24} color="var(--green-accent)" />,
       action: () => setVerifyModalOpen(true),
     },
   ];
@@ -100,17 +100,17 @@ export function HomePage() {
   const staffExtraServices = [
     {
       label: tr('svcReports'),
-      icon: <FileText size={24} color="#15803d" />,
+      icon: <FileText size={24} color="var(--green-accent)" />,
       action: () => setPage('reports'),
     },
     {
       label: tr('svcParishes'),
-      icon: <Building2 size={24} color="#0e5b37" />,
+      icon: <Building2 size={24} color="var(--green-accent)" />,
       action: () => setPage('portal'),
     },
     {
       label: tr('svcMembers'),
-      icon: <Users size={24} color="#0e5b37" />,
+      icon: <Users size={24} color="var(--green-accent)" />,
       action: () => setPage('portal'),
     },
   ];

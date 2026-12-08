@@ -3,6 +3,9 @@
   --green-800: #0e5b37;
   --green-700: #137246;
   --green-100: #e7f3ec;
+  --heading-accent: #0a4629;
+  --green-accent: #0e5b37;
+  --gold-text: #8f5f05;
   --gold-600: #b87f14;
   --gold-500: #d49b27;
   --gold-400: #e5b342;
@@ -33,6 +36,9 @@
   --white: #0e2419;
   --green-100: #163d2a;
   --gold-100: #3a2b0d;
+  --heading-accent: #fce29c;
+  --green-accent: #73ebb0;
+  --gold-text: #fce29c;
   --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.38);
   --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.48);
   --shadow-lg: 0 20px 45px rgba(0, 0, 0, 0.6);

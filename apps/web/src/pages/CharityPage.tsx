@@ -150,18 +150,18 @@ export function CharityPage() {
                 </span>
               </div>
 
-              <h3 style={{ margin: 0, color: '#0a4629', fontSize: '1.08rem' }}>
+              <h3 style={{ margin: 0, color: 'var(--heading-accent)', fontSize: '1.08rem' }}>
                 {lang === 'am' ? cam.titleAm : cam.title}
               </h3>
 
-              <p style={{ margin: 0, fontSize: '0.86rem', color: '#5c6f62', flex: 1 }}>
+              <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--ink-500)', flex: 1 }}>
                 {lang === 'am' ? cam.descriptionAm : cam.description}
               </p>
 
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', marginBottom: 5 }}>
                   <strong>{cam.raisedAmountEtb.toLocaleString()} ETB</strong>
-                  <span style={{ color: '#5c6f62' }}>
+                  <span style={{ color: 'var(--ink-500)' }}>
                     {pct}% {lang === 'am' ? 'ከ' : 'of'} {cam.targetAmountEtb.toLocaleString()} ETB
                   </span>
                 </div>
@@ -175,14 +175,14 @@ export function CharityPage() {
                   display: 'flex',
                   justifyContent: 'space-between',
                   fontSize: '0.78rem',
-                  color: '#38493e',
-                  background: '#fcfaf4',
+                  color: 'var(--ink-700)',
+                  background: 'var(--cream-50)',
                   padding: '8px 10px',
                   borderRadius: 10,
                 }}
               >
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                  <Users size={14} color="#0e5b37" />
+                  <Users size={14} color="var(--green-accent)" />
                   {cam.beneficiaryCount} {lang === 'am' ? 'ተጠቃሚዎች' : 'Beneficiaries'}
                 </span>
                 <span>
@@ -234,10 +234,10 @@ export function CharityPage() {
                     </td>
                     <td>
                       <div style={{ fontWeight: 700 }}>{d.recipientGroup}</div>
-                      <div style={{ fontSize: '0.78rem', color: '#5c6f62' }}>{d.purpose}</div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--ink-500)' }}>{d.purpose}</div>
                     </td>
                     <td>
-                      <strong style={{ color: '#0e5b37' }}>{d.amountEtb.toLocaleString()} ETB</strong>
+                      <strong style={{ color: 'var(--green-accent)' }}>{d.amountEtb.toLocaleString()} ETB</strong>
                     </td>
                     <td>
                       <div>{d.approvedBy}</div>
@@ -258,7 +258,7 @@ export function CharityPage() {
         <div className="modal-backdrop" onClick={() => setSelectedCampaign(null)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <h2 style={{ margin: 0, color: '#0a4629', fontSize: '1.15rem' }}>
+              <h2 style={{ margin: 0, color: 'var(--heading-accent)', fontSize: '1.15rem' }}>
                 {lang === 'am' ? selectedCampaign.titleAm : selectedCampaign.title}
               </h2>
               <button className="icon-circle-btn" onClick={() => setSelectedCampaign(null)}>

@@ -186,14 +186,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <span
             style={{
               fontSize: '0.74rem',
-              color: '#0e5b37',
+              color: 'var(--green-accent)',
               fontWeight: 700,
               whiteSpace: 'nowrap',
               display: 'inline-flex',
               alignItems: 'center',
               gap: 5,
               padding: '2px 8px',
-              background: '#e7f3ec',
+              background: 'var(--green-100)',
               borderRadius: 999,
             }}
           >
@@ -204,11 +204,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <span
               style={{
                 fontSize: '0.74rem',
-                color: '#8f5f05',
+                color: 'var(--gold-text)',
                 fontWeight: 700,
                 whiteSpace: 'nowrap',
                 padding: '2px 10px',
-                background: '#fbf3df',
+                background: 'var(--gold-100)',
                 borderRadius: 999,
               }}
             >
@@ -219,11 +219,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <span
               style={{
                 fontSize: '0.74rem',
-                color: '#8f5f05',
+                color: 'var(--gold-text)',
                 fontWeight: 700,
                 whiteSpace: 'nowrap',
                 padding: '2px 10px',
-                background: '#fbf3df',
+                background: 'var(--gold-100)',
                 borderRadius: 999,
               }}
             >

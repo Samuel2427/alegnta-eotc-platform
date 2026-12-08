@@ -64,7 +64,7 @@ export function ReceiptModal({
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-box" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#0e5b37', fontWeight: 800 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--green-accent)', fontWeight: 800 }}>
             <CheckCircle2 size={22} />
             <span>
               {lang === 'am' ? 'የተረጋገጠ ዲጂታል ደረሰኝ' : 'Verified Digital Stewardship Receipt'}
@@ -80,20 +80,20 @@ export function ReceiptModal({
             border: '2px dashed #d49b27',
             borderRadius: 16,
             padding: 18,
-            background: '#fcfaf4',
+            background: 'var(--cream-50)',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
             <div>
-              <div style={{ fontSize: '0.78rem', color: '#5c6f62', fontWeight: 700 }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--ink-500)', fontWeight: 700 }}>
                 {lang === 'am'
                   ? 'አለኝታ | የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተ ክርስቲያን'
                   : 'Alegnta | Ethiopian Orthodox Tewahedo Church'}
               </div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0a4629', marginTop: 2 }}>
+              <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--heading-accent)', marginTop: 2 }}>
                 {receipt.amountEtb.toLocaleString()} ETB
               </div>
-              <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#8f5f05', marginTop: 2 }}>
+              <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--gold-text)', marginTop: 2 }}>
                 {receipt.typeLabel}
               </div>
             </div>
@@ -101,7 +101,7 @@ export function ReceiptModal({
               style={{
                 padding: 6,
                 background: '#fff',
-                border: '1px solid #e3dcc8',
+                border: '1px solid var(--border-soft)',
                 borderRadius: 10,
               }}
             >
@@ -111,33 +111,33 @@ export function ReceiptModal({
 
           <div style={{ marginTop: 14, display: 'grid', gap: 8, fontSize: '0.86rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: '#5c6f62' }}>{lang === 'am' ? 'የደረሰኝ ቁጥር' : 'Receipt Code'}</span>
+              <span style={{ color: 'var(--ink-500)' }}>{lang === 'am' ? 'የደረሰኝ ቁጥር' : 'Receipt Code'}</span>
               <strong style={{ fontFamily: 'monospace' }}>{receipt.receiptCode}</strong>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: '#5c6f62' }}>{lang === 'am' ? 'ሰጪ' : 'Contributor'}</span>
+              <span style={{ color: 'var(--ink-500)' }}>{lang === 'am' ? 'ሰጪ' : 'Contributor'}</span>
               <strong>{receipt.donorName}</strong>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: '#5c6f62' }}>{lang === 'am' ? 'አጥቢያ / መርሐ ግብር' : 'Parish / Campaign'}</span>
+              <span style={{ color: 'var(--ink-500)' }}>{lang === 'am' ? 'አጥቢያ / መርሐ ግብር' : 'Parish / Campaign'}</span>
               <strong style={{ textAlign: 'right' }}>{receipt.parishOrCampaign}</strong>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: '#5c6f62' }}>{lang === 'am' ? 'የክፍያ መንገድ' : 'Payment Channel'}</span>
+              <span style={{ color: 'var(--ink-500)' }}>{lang === 'am' ? 'የክፍያ መንገድ' : 'Payment Channel'}</span>
               <strong>{receipt.paymentMethod}</strong>
             </div>
             {receipt.paymentReference && (
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#5c6f62' }}>{lang === 'am' ? 'ማጣቀሻ ቁጥር' : 'Gateway Ref'}</span>
+                <span style={{ color: 'var(--ink-500)' }}>{lang === 'am' ? 'ማጣቀሻ ቁጥር' : 'Gateway Ref'}</span>
                 <strong style={{ fontFamily: 'monospace' }}>{receipt.paymentReference}</strong>
               </div>
             )}
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: '#5c6f62' }}>{lang === 'am' ? 'ቀን (ዓ.ም.)' : 'Ethiopian Date'}</span>
+              <span style={{ color: 'var(--ink-500)' }}>{lang === 'am' ? 'ቀን (ዓ.ም.)' : 'Ethiopian Date'}</span>
               <strong>{receipt.ethiopianDate}</strong>
             </div>
             {receipt.notes && (
-              <div style={{ paddingTop: 6, borderTop: '1px solid #e3dcc8', color: '#38493e' }}>
+              <div style={{ paddingTop: 6, borderTop: '1px solid var(--border-soft)', color: 'var(--ink-700)' }}>
                 {receipt.notes}
               </div>
             )}

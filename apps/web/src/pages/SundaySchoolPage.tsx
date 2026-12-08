@@ -192,7 +192,7 @@ export function SundaySchoolPage() {
           </h2>
           {!user ? (
             <div style={{ textAlign: 'center', padding: 24 }}>
-              <p style={{ color: '#5c6f62' }}>
+              <p style={{ color: 'var(--ink-500)' }}>
                 {lang === 'am' ? 'የክትትል መዝገብዎን ለማየት ይግቡ።' : 'Sign in to view your class attendance records.'}
               </p>
               <button type="button" className="btn btn-green btn-sm" onClick={() => setAuthModalOpen(true)}>
@@ -200,7 +200,7 @@ export function SundaySchoolPage() {
               </button>
             </div>
           ) : attendance.length === 0 ? (
-            <p style={{ color: '#5c6f62' }}>
+            <p style={{ color: 'var(--ink-500)' }}>
               {lang === 'am' ? 'እስካሁን የተመዘገበ ክትትል የለም።' : 'No attendance records found yet.'}
             </p>
           ) : (
@@ -254,16 +254,16 @@ export function SundaySchoolPage() {
                   ? trackLabels[courseDetail.course.track]?.am
                   : trackLabels[courseDetail.course.track]?.en}
               </span>
-              <h2 style={{ margin: '0 0 6px', color: '#0a4629', fontSize: '1.2rem' }}>
+              <h2 style={{ margin: '0 0 6px', color: 'var(--heading-accent)', fontSize: '1.2rem' }}>
                 {lang === 'am' ? courseDetail.course.titleAm : courseDetail.course.title}
               </h2>
-              <p style={{ fontSize: '0.84rem', color: '#5c6f62', margin: '0 0 14px' }}>
+              <p style={{ fontSize: '0.84rem', color: 'var(--ink-500)', margin: '0 0 14px' }}>
                 {lang === 'am' ? 'መምህር፦ ' : 'Instructor: '}
                 <strong>{courseDetail.course.instructorName}</strong>
               </p>
 
               {courseDetail.enrollment ? (
-                <div style={{ marginBottom: 16, background: '#fcfaf4', padding: 12, borderRadius: 12 }}>
+                <div style={{ marginBottom: 16, background: 'var(--cream-50)', padding: 12, borderRadius: 12 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', marginBottom: 6 }}>
                     <span>{lang === 'am' ? 'የትምህርት ሂደት' : 'Course Progress'}</span>
                     <strong>{courseDetail.enrollment.progressPercent}%</strong>
@@ -280,8 +280,8 @@ export function SundaySchoolPage() {
                         marginTop: 10,
                         padding: '8px 10px',
                         borderRadius: 10,
-                        background: '#e7f3ec',
-                        color: '#0a4629',
+                        background: 'var(--green-100)',
+                        color: 'var(--heading-accent)',
                         fontSize: '0.82rem',
                         fontWeight: 700,
                         display: 'flex',
@@ -321,8 +321,8 @@ export function SundaySchoolPage() {
                         textAlign: 'left',
                         borderRadius: 12,
                         padding: '10px 12px',
-                        borderColor: isActive ? '#0e5b37' : undefined,
-                        background: isActive ? '#e7f3ec' : undefined,
+                        borderColor: isActive ? 'var(--green-accent)' : undefined,
+                        background: isActive ? 'var(--green-100)' : undefined,
                       }}
                       onClick={() => {
                         setShowQuiz(false);
@@ -333,9 +333,9 @@ export function SundaySchoolPage() {
                         {les.orderIndex}. {lang === 'am' ? les.titleAm : les.title}
                       </span>
                       {les.completed ? (
-                        <CheckCircle2 size={16} color="#0e5b37" />
+                        <CheckCircle2 size={16} color="var(--green-accent)" />
                       ) : (
-                        <Clock size={14} color="#5c6f62" />
+                        <Clock size={14} color="var(--ink-500)" />
                       )}
                     </button>
                   );
@@ -387,8 +387,8 @@ export function SundaySchoolPage() {
                         style={{
                           padding: 14,
                           borderRadius: 12,
-                          background: '#fcfaf4',
-                          border: '1px solid #e3dcc8',
+                          background: 'var(--cream-50)',
+                          border: '1px solid var(--border-soft)',
                         }}
                       >
                         <div style={{ fontWeight: 700, marginBottom: 10, fontSize: '0.92rem' }}>
@@ -406,7 +406,7 @@ export function SundaySchoolPage() {
                                 fontSize: '0.86rem',
                                 padding: '6px 8px',
                                 borderRadius: 8,
-                                background: answers[q.id] === optIdx ? '#e7f3ec' : 'transparent',
+                                background: answers[q.id] === optIdx ? 'var(--green-100)' : 'transparent',
                               }}
                             >
                               <input
@@ -435,13 +435,13 @@ export function SundaySchoolPage() {
                     <span className="badge badge-green">
                       {lang === 'am' ? `ምዕራፍ ${activeLesson.orderIndex}` : `Lesson ${activeLesson.orderIndex}`}
                     </span>
-                    <span style={{ fontSize: '0.8rem', color: '#5c6f62' }}>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--ink-500)' }}>
                       <Clock size={13} style={{ verticalAlign: 'middle', marginRight: 4 }} />
                       {activeLesson.durationMinutes} {lang === 'am' ? 'ደቂቃ' : 'min'}
                     </span>
                   </div>
 
-                  <h2 style={{ margin: '0 0 12px', color: '#0a4629', fontSize: '1.3rem' }}>
+                  <h2 style={{ margin: '0 0 12px', color: 'var(--heading-accent)', fontSize: '1.3rem' }}>
                     {lang === 'am' ? activeLesson.titleAm : activeLesson.title}
                   </h2>
 
@@ -449,11 +449,11 @@ export function SundaySchoolPage() {
                     style={{
                       padding: 18,
                       borderRadius: 14,
-                      background: '#fcfaf4',
-                      border: '1px solid #e3dcc8',
+                      background: 'var(--cream-50)',
+                      border: '1px solid var(--border-soft)',
                       fontSize: '0.96rem',
                       lineHeight: 1.75,
-                      color: '#16241b',
+                      color: 'var(--ink-900)',
                       marginBottom: 16,
                     }}
                   >
@@ -464,8 +464,8 @@ export function SundaySchoolPage() {
                     style={{
                       padding: '10px 14px',
                       borderRadius: 10,
-                      background: '#fbf3df',
-                      color: '#8f5f05',
+                      background: 'var(--gold-100)',
+                      color: 'var(--gold-text)',
                       fontSize: '0.84rem',
                       fontWeight: 700,
                       marginBottom: 18,
@@ -531,15 +531,15 @@ export function SundaySchoolPage() {
                   <span className="badge badge-green">{crs.level}</span>
                 </div>
 
-                <h3 style={{ margin: 0, color: '#0a4629', fontSize: '1.08rem' }}>
+                <h3 style={{ margin: 0, color: 'var(--heading-accent)', fontSize: '1.08rem' }}>
                   {lang === 'am' ? crs.titleAm : crs.title}
                 </h3>
 
-                <p style={{ margin: 0, fontSize: '0.86rem', color: '#5c6f62', flex: 1 }}>
+                <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--ink-500)', flex: 1 }}>
                   {lang === 'am' ? crs.descriptionAm : crs.description}
                 </p>
 
-                <div style={{ fontSize: '0.8rem', color: '#38493e' }}>
+                <div style={{ fontSize: '0.8rem', color: 'var(--ink-700)' }}>
                   {lang === 'am' ? 'መምህር፦ ' : 'Instructor: '}
                   <strong>{crs.instructorName}</strong> · {crs.lessonCount ?? 0}{' '}
                   {lang === 'am' ? 'ምዕራፎች' : 'Lessons'}

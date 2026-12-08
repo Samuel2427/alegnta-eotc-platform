@@ -163,7 +163,7 @@ export function ReportsPortalPage({ initialTab = 'reports' }: { initialTab?: 're
           <div className="stat-card">
             <div className="stat-label">{tr('charityRaised')}</div>
             <div className="stat-value">{analytics.totals.totalCharityRaisedEtb.toLocaleString()} ETB</div>
-            <div style={{ fontSize: '0.76rem', color: '#5c6f62', marginTop: 4 }}>
+            <div style={{ fontSize: '0.76rem', color: 'var(--ink-500)', marginTop: 4 }}>
               {lang === 'am' ? 'ወጪ የተደረገ፦ ' : 'Disbursed: '}
               {analytics.totals.totalCharityDisbursedEtb.toLocaleString()} ETB
             </div>
@@ -171,7 +171,7 @@ export function ReportsPortalPage({ initialTab = 'reports' }: { initialTab?: 're
           <div className="stat-card">
             <div className="stat-label">{tr('studentsEnrolled')}</div>
             <div className="stat-value">{analytics.totals.totalStudentsEnrolled}</div>
-            <div style={{ fontSize: '0.76rem', color: '#5c6f62', marginTop: 4 }}>
+            <div style={{ fontSize: '0.76rem', color: 'var(--ink-500)', marginTop: 4 }}>
               {analytics.totals.certificatesIssued} {lang === 'am' ? 'የምስክር ወረቀቶች' : 'Certificates'}
             </div>
           </div>
@@ -282,7 +282,7 @@ export function ReportsPortalPage({ initialTab = 'reports' }: { initialTab?: 're
                 <tr key={p.id}>
                   <td>
                     <strong>{lang === 'am' ? p.nameAm : p.name}</strong>
-                    <div style={{ fontSize: '0.75rem', color: '#5c6f62' }}>{p.city}</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--ink-500)' }}>{p.city}</div>
                   </td>
                   <td>{p.dioceseName}</td>
                   <td>{p.tabotName}</td>
