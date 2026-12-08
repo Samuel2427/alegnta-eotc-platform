@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { t, type LanguageCode, type User } from '@eotc/shared';
 import { api, getStoredToken, setStoredToken } from '../lib/api.ts';
 
-export type PageRoute = 'home' | 'tithe' | 'charity' | 'sundaySchool' | 'reports' | 'portal';
+export type PageRoute = 'home' | 'tithe' | 'charity' | 'sundaySchool' | 'reports' | 'portal' | 'login';
 
 interface AppContextValue {
   user: User | null;
@@ -27,7 +27,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [authLoading, setAuthLoading] = useState(true);
   const [lang, setLangState] = useState<LanguageCode>('am');
   const [page, setPage] = useState<PageRoute>('home');
-  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalOpen, setAuthModalOpenState] = useState(false);
   const [verifyModalOpen, setVerifyModalOpen] = useState(false);
 
   useEffect(() => {
@@ -55,10 +55,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const setAuthModalOpen = (open: boolean) => {
+    if (open) {
+      setPage('login');
+      setAuthModalOpenState(false);
+    } else {
+      setAuthModalOpenState(false);
+    }
+  };
+
   const loginSuccess = (token: string, nextUser: User) => {
     setStoredToken(token);
     setUser(nextUser);
-    setAuthModalOpen(false);
+    setAuthModalOpenState(false);
+    if (page === 'login') {
+      setPage('home');
+    }
   };
 
   const logout = () => {
