@@ -221,50 +221,55 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 10px;
   min-height: 74px;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   cursor: pointer;
   flex-shrink: 0;
 }
 
 .brand-title {
-  font-size: 1.45rem;
+  font-size: 1.38rem;
   font-weight: 800;
   color: var(--green-900);
   line-height: 1.1;
+  white-space: nowrap;
 }
 
 .brand-subtitle {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--ink-500);
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 4px;
-  flex-wrap: wrap;
+  gap: 2px;
+  flex-wrap: nowrap;
+  min-width: 0;
 }
 
 .nav-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 13px;
+  gap: 5px;
+  padding: 7px 10px;
   border-radius: 999px;
   border: none;
   background: transparent;
   color: var(--ink-700);
-  font-size: 0.87rem;
+  font-size: 0.82rem;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: all 0.18s ease;
 }
@@ -1216,18 +1221,20 @@ td {
 .login-nav-links {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
+  flex-wrap: nowrap;
 }
 
 .login-nav-links button {
   background: none;
   border: none;
   color: rgba(255, 255, 255, 0.88);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  white-space: nowrap;
   cursor: pointer;
 }
 
