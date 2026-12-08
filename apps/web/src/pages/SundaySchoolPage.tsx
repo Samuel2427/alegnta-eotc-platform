@@ -180,7 +180,15 @@ export function SundaySchoolPage() {
         <section className="card">
           <h2 className="card-title">
             <CalendarCheck2 size={20} />
-            <span>{lang === 'am' ? 'የሰንበት ት/ቤት የተማሪዎች ክትትል' : 'Sunday School Attendance Log'}</span>
+            <span>
+              {user && user.role !== 'MEMBER'
+                ? lang === 'am'
+                  ? 'የሰንበት ት/ቤት የተማሪዎች ክትትል'
+                  : 'Sunday School Attendance Log'
+                : lang === 'am'
+                  ? 'የእኔ የሰንበት ት/ቤት ክትትል'
+                  : 'My Sunday School Attendance'}
+            </span>
           </h2>
           {!user ? (
             <div style={{ textAlign: 'center', padding: 24 }}>

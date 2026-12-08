@@ -192,7 +192,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <BookOpen size={12} />
             {todayEt}
           </span>
-          {user && (
+          {user && user.role !== 'MEMBER' && (
             <span
               style={{
                 fontSize: '0.74rem',
@@ -205,6 +205,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
               }}
             >
               {user.role.replace('_', ' ')} · {user.parishName || 'National'}
+            </span>
+          )}
+          {user && user.role === 'MEMBER' && user.parishName && (
+            <span
+              style={{
+                fontSize: '0.74rem',
+                color: '#8f5f05',
+                fontWeight: 700,
+                whiteSpace: 'nowrap',
+                padding: '2px 10px',
+                background: '#fbf3df',
+                borderRadius: 999,
+              }}
+            >
+              {user.parishName}
             </span>
           )}
         </div>

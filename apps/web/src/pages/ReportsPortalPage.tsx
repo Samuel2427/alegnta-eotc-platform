@@ -65,12 +65,16 @@ export function ReportsPortalPage({ initialTab = 'reports' }: { initialTab?: 're
   useEffect(() => {
     if (isAdmin) {
       api.getLedger().then((r) => setLedger(r.ledger)).catch(() => {});
+    } else {
+      setLedger([]);
     }
     if (isStaff) {
       api.getAttendance().then((r) => {
         setStudents(r.students);
         if (r.students[0]) setAttStudentId(r.students[0].id);
       }).catch(() => {});
+    } else {
+      setStudents([]);
     }
   }, [isAdmin, isStaff]);
 
@@ -124,9 +128,13 @@ export function ReportsPortalPage({ initialTab = 'reports' }: { initialTab?: 're
               ? lang === 'am'
                 ? 'ብሔራዊ የፋይናንስና የአገልግሎት ሪፖርቶች'
                 : 'National Stewardship & Transparency Reports'
-              : lang === 'am'
-                ? 'የቤተ ክርስቲያን አህጉረ ስብከት እና አስተዳደር መድረክ'
-                : 'Church Directory & Governance Portal'}
+              : isStaff
+                ? lang === 'am'
+                  ? 'የቤተ ክርስቲያን አህጉረ ስብከት እና አስተዳደር መድረክ'
+                  : 'Church Directory & Governance Portal'
+                : lang === 'am'
+                  ? 'የአህጉረ ስብከት እና የአጥቢያ አብያተ ክርስቲያናት ማውጫ'
+                  : 'Diocese & Parish Directory'}
           </h1>
           <p>
             {lang === 'am'
