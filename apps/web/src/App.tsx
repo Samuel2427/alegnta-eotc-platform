@@ -1,7 +1,9 @@
 import { Layout } from './components/Layout.tsx';
 import { VerifyReceiptModal } from './components/VerifyReceiptModal.tsx';
 import { AppProvider, useApp } from './context/AppContext.tsx';
+import { AboutPage } from './pages/AboutPage.tsx';
 import { CharityPage } from './pages/CharityPage.tsx';
+import { ContactPage } from './pages/ContactPage.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
 import { ReportsPortalPage } from './pages/ReportsPortalPage.tsx';
@@ -33,6 +35,10 @@ function PageContent() {
         return <CharityPage />;
       case 'sundaySchool':
         return <SundaySchoolPage />;
+      case 'about':
+        return <AboutPage />;
+      case 'contact':
+        return <ContactPage />;
       case 'reports':
         return isStaff ? <ReportsPortalPage initialTab="reports" /> : <HomePage />;
       case 'portal':

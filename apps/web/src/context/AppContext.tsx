@@ -2,7 +2,16 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { t, type LanguageCode, type User } from '@eotc/shared';
 import { api, getStoredToken, setStoredToken } from '../lib/api.ts';
 
-export type PageRoute = 'home' | 'tithe' | 'charity' | 'sundaySchool' | 'reports' | 'portal' | 'login';
+export type PageRoute =
+  | 'home'
+  | 'tithe'
+  | 'charity'
+  | 'sundaySchool'
+  | 'about'
+  | 'contact'
+  | 'reports'
+  | 'portal'
+  | 'login';
 export type ThemeMode = 'day' | 'night';
 
 interface AppContextValue {

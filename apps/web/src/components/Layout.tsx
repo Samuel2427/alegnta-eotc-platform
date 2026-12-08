@@ -9,6 +9,7 @@ import {
   Info,
   LogOut,
   Moon,
+  Phone,
   Plus,
   Search,
   Sparkles,
@@ -64,6 +65,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { id: 'tithe', labelKey: 'navTithe', icon: <Sparkles size={15} /> },
     { id: 'charity', labelKey: 'navCharity', icon: <HeartHandshake size={15} /> },
     { id: 'sundaySchool', labelKey: 'navSundaySchool', icon: <Calendar size={15} /> },
+    ...(user
+      ? [
+          { id: 'about' as PageRoute, labelKey: 'navAbout', icon: <Info size={15} /> },
+          { id: 'contact' as PageRoute, labelKey: 'navContact', icon: <Phone size={15} /> },
+        ]
+      : []),
     ...(isStaff
       ? [
           { id: 'reports' as PageRoute, labelKey: 'navReports', icon: <BarChart3 size={15} /> },
@@ -253,6 +260,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
               style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer' }}
             >
               {tr('navSundaySchool')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPage('about')}
+              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer' }}
+            >
+              {tr('navAbout')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPage('contact')}
+              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer' }}
+            >
+              {tr('navContact')}
             </button>
             <button
               type="button"
