@@ -3,12 +3,15 @@ import { t, type LanguageCode, type User } from '@eotc/shared';
 import { api, getStoredToken, setStoredToken } from '../lib/api.ts';
 
 export type PageRoute = 'home' | 'tithe' | 'charity' | 'sundaySchool' | 'reports' | 'portal' | 'login';
+export type ThemeMode = 'day' | 'night';
 
 interface AppContextValue {
   user: User | null;
   authLoading: boolean;
   lang: LanguageCode;
   setLang: (lang: LanguageCode) => void;
+  theme: ThemeMode;
+  toggleTheme: () => void;
   tr: (key: string) => string;
   page: PageRoute;
   setPage: (page: PageRoute) => void;
@@ -26,7 +29,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [lang, setLangState] = useState<LanguageCode>('am');
+  const [theme, setTheme] = useState<ThemeMode>('day');
   const [page, setPage] = useState<PageRoute>('home');
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((prev) => (prev === 'day' ? 'night' : 'day'));
   const [authModalOpen, setAuthModalOpenState] = useState(false);
   const [verifyModalOpen, setVerifyModalOpen] = useState(false);
 
@@ -88,6 +98,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         authLoading,
         lang,
         setLang,
+        theme,
+        toggleTheme,
         tr,
         page,
         setPage,

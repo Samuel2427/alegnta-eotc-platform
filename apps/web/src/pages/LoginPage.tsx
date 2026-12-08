@@ -6,10 +6,8 @@ import {
   EyeOff,
   FileText,
   Globe,
-  GraduationCap,
   Headphones,
   Home,
-  KeyRound,
   Lock,
   Mail,
   Moon,
@@ -26,45 +24,13 @@ import type { Parish } from '@eotc/shared';
 import { useApp } from '../context/AppContext.tsx';
 import { api } from '../lib/api.ts';
 
-const DEMO_ACCOUNTS = [
-  {
-    email: 'member@alegnta.org',
-    labelEn: 'Member Sign-In',
-    labelAm: 'በአባልነት ይግቡ',
-    name: 'Selamawit Tadesse',
-    icon: <KeyRound size={16} color="#0e5b37" />,
-  },
-  {
-    email: 'teacher@alegnta.org',
-    labelEn: 'Teacher Sign-In',
-    labelAm: 'በመምህርነት ይግቡ',
-    name: 'Diakon Dawit Bekele',
-    icon: <Users size={16} color="#0e5b37" />,
-  },
-  {
-    email: 'parish@alegnta.org',
-    labelEn: 'Treasurer Sign-In',
-    labelAm: 'በገንዘብ ያዥ ይግቡ',
-    name: 'Kesis Getachew Hailu',
-    icon: <GraduationCap size={16} color="#0e5b37" />,
-  },
-  {
-    email: 'admin@alegnta.org',
-    labelEn: 'Admin Sign-In',
-    labelAm: 'በአስተዳዳሪ ይግቡ',
-    name: 'Megabi Haddis Tewodros',
-    icon: <ShieldCheck size={16} color="#0e5b37" />,
-  },
-];
-
 export function LoginPage() {
-  const { lang, setLang, tr, setPage, loginSuccess, setVerifyModalOpen } = useApp();
+  const { lang, setLang, theme, toggleTheme, tr, setPage, loginSuccess, setVerifyModalOpen } = useApp();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [parishes, setParishes] = useState<Parish[]>([]);
   const [email, setEmail] = useState('member@alegnta.org');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [duskMode, setDuskMode] = useState(true);
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('+2519');
   const [parishId, setParishId] = useState('par-trinity');
@@ -103,21 +69,8 @@ export function LoginPage() {
     }
   };
 
-  const quickDemoLogin = async (demoEmail: string) => {
-    setError('');
-    setBusy(true);
-    try {
-      const res = await api.login(demoEmail, 'Password123!');
-      loginSuccess(res.token, res.user);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Demo login failed');
-    } finally {
-      setBusy(false);
-    }
-  };
-
   return (
-    <div className={`login-screen ${duskMode ? '' : 'login-screen-bright'}`}>
+    <div className={`login-screen ${theme === 'night' ? 'login-screen-night' : 'login-screen-day'}`}>
       <img
         src="/images/login-bg.jpg"
         alt="Ethiopian Orthodox Processional Cross and Holy Trinity Cathedral"
@@ -125,7 +78,7 @@ export function LoginPage() {
       />
       <div className="login-bg-overlay" />
 
-      {/* Translucent Dark Emerald Top Bar */}
+      {/* Translucent Top Bar */}
       <header className="login-topbar">
         <div className="container login-topbar-inner">
           <div className="brand" onClick={() => setPage('home')} style={{ color: '#fff' }}>
@@ -138,7 +91,7 @@ export function LoginPage() {
               <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#fff', lineHeight: 1.1 }}>
                 {tr('brandName')}
               </div>
-              <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.75)', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.78)', fontWeight: 600 }}>
                 {tr('brandTagline')}
               </div>
             </div>
@@ -191,22 +144,23 @@ export function LoginPage() {
 
             <button
               type="button"
-              onClick={() => setDuskMode((v) => !v)}
+              onClick={toggleTheme}
               style={{
                 width: 34,
                 height: 34,
                 borderRadius: '50%',
-                border: '1px solid rgba(255,255,255,0.22)',
-                background: 'rgba(255,255,255,0.08)',
+                border: '1px solid rgba(255,255,255,0.28)',
+                background: theme === 'night' ? 'rgba(229,179,66,0.2)' : 'rgba(255,255,255,0.14)',
                 color: '#fff',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
               }}
-              title="Toggle Twilight Contrast"
+              title={theme === 'day' ? 'Switch to Night Mode' : 'Switch to Day Mode'}
+              aria-label="Toggle Day and Night mode"
             >
-              {duskMode ? <Moon size={15} /> : <Sun size={15} color="#fce29c" />}
+              {theme === 'day' ? <Moon size={15} /> : <Sun size={15} color="#fce29c" />}
             </button>
 
             <button
@@ -301,7 +255,7 @@ export function LoginPage() {
           </div>
         </div>
 
-        {/* Right Floating White Auth Card */}
+        {/* Right Floating Member Auth Card */}
         <div className="login-card-wrap">
           <div className="login-crest-badge" aria-hidden="true">
             <svg width="48" height="48" viewBox="0 0 64 64">
@@ -318,7 +272,7 @@ export function LoginPage() {
           </div>
 
           <div className="login-card">
-            <h2 style={{ margin: '10px 0 4px', textAlign: 'center', color: '#0a4629', fontSize: '1.45rem', fontWeight: 800 }}>
+            <h2 className="login-card-title">
               {mode === 'login'
                 ? lang === 'am'
                   ? 'እንኳን ደህና መጡ!'
@@ -327,11 +281,11 @@ export function LoginPage() {
                   ? 'አዲስ አባል ይመዝገቡ'
                   : 'Create Member Account'}
             </h2>
-            <p style={{ margin: '0 0 18px', textAlign: 'center', color: '#5c6f62', fontSize: '0.82rem' }}>
+            <p className="login-card-subtitle">
               {mode === 'login'
                 ? lang === 'am'
-                  ? 'ወደ መለያዎ ለመግባት አካውንትዎን ይጠቀሙ'
-                  : 'Sign in with your email to access your parish account'
+                  ? 'ወደ አባልነት መለያዎ ለመግባት አካውንትዎን ይጠቀሙ'
+                  : 'Sign in with your member account'
                 : lang === 'am'
                   ? 'ከአጥቢያ ቤተ ክርስቲያንዎ ጋር ይገናኙ'
                   : 'Connect with your Ethiopian Orthodox parish'}
@@ -369,7 +323,7 @@ export function LoginPage() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="form-grid" style={{ gap: 12 }}>
+            <form onSubmit={handleSubmit} className="form-grid" style={{ gap: 14 }}>
               {mode === 'register' && (
                 <>
                   <div className="field">
@@ -418,7 +372,7 @@ export function LoginPage() {
 
               <div className="field">
                 <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <Mail size={13} color="#5c6f62" />
+                  <Mail size={13} />
                   <span>{lang === 'am' ? 'ኢሜይል' : 'Email'}</span>
                 </label>
                 <div className="login-input-wrap">
@@ -435,7 +389,7 @@ export function LoginPage() {
 
               <div className="field">
                 <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <Lock size={13} color="#5c6f62" />
+                  <Lock size={13} />
                   <span>{lang === 'am' ? 'የይለፍ ቃል' : 'Password'}</span>
                 </label>
                 <div className="login-input-wrap">
@@ -487,49 +441,6 @@ export function LoginPage() {
                 <ArrowRight size={16} />
               </button>
             </form>
-
-            {/* Quick Demo Role Login Grid */}
-            <div style={{ marginTop: 18 }}>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  fontSize: '0.75rem',
-                  color: '#5c6f62',
-                  fontWeight: 600,
-                  marginBottom: 10,
-                }}
-              >
-                <span style={{ flex: 1, height: 1, background: '#e3dcc8' }} />
-                <span>
-                  {lang === 'am'
-                    ? 'ወይም በእነዚህ መንገዶች ይግቡ (Password123!)'
-                    : 'Or quick sign-in (Password123!)'}
-                </span>
-                <span style={{ flex: 1, height: 1, background: '#e3dcc8' }} />
-              </div>
-
-              <div className="login-demo-grid">
-                {DEMO_ACCOUNTS.map((acc) => (
-                  <button
-                    key={acc.email}
-                    type="button"
-                    className="login-demo-btn"
-                    disabled={busy}
-                    onClick={() => quickDemoLogin(acc.email)}
-                  >
-                    <span className="login-demo-icon">{acc.icon}</span>
-                    <span>
-                      <div style={{ fontSize: '0.76rem', fontWeight: 800, color: '#0a4629' }}>
-                        {lang === 'am' ? acc.labelAm : acc.labelEn}
-                      </div>
-                      <div style={{ fontSize: '0.71rem', color: '#5c6f62' }}>{acc.name}</div>
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
         </div>
       </div>

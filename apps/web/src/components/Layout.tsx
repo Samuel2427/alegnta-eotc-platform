@@ -8,9 +8,11 @@ import {
   Home,
   Info,
   LogOut,
+  Moon,
   Plus,
   Search,
   Sparkles,
+  Sun,
   User as UserIcon,
 } from 'lucide-react';
 import { formatEthiopianDate } from '@eotc/shared';
@@ -43,6 +45,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
     user,
     lang,
     setLang,
+    theme,
+    toggleTheme,
     tr,
     page,
     setPage,
@@ -97,6 +101,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
             >
               <Globe size={14} color="#0e5b37" />
               <span>{lang === 'am' ? 'አማርኛ' : 'English'}</span>
+            </button>
+
+            <button
+              type="button"
+              className="icon-circle-btn"
+              onClick={toggleTheme}
+              title={theme === 'day' ? 'Switch to Night Mode' : 'Switch to Day Mode'}
+            >
+              {theme === 'day' ? <Moon size={16} /> : <Sun size={16} color="#e5b342" />}
             </button>
 
             <button
