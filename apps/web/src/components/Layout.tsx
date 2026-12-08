@@ -8,6 +8,8 @@ import {
   Home,
   Info,
   LogOut,
+  Mail,
+  MapPin,
   Moon,
   Phone,
   Plus,
@@ -243,45 +245,94 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <main style={{ flex: 1 }}>{children}</main>
 
       <footer className="footer no-print">
-        <div className="container footer-inner">
-          <div>{tr('footerCopy')}</div>
-          <div style={{ color: '#fce29c', fontWeight: 600 }}>{tr('footerMotto')}</div>
-          <div style={{ display: 'flex', gap: 14, fontSize: '0.8rem' }}>
-            <button
-              type="button"
-              onClick={() => setPage('charity')}
-              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer' }}
-            >
-              {tr('navCharity')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setPage('sundaySchool')}
-              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer' }}
-            >
-              {tr('navSundaySchool')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setPage('about')}
-              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer' }}
-            >
-              {tr('navAbout')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setPage('contact')}
-              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer' }}
-            >
-              {tr('navContact')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setVerifyModalOpen(true)}
-              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer' }}
-            >
-              {tr('verifyReceipt')}
-            </button>
+        <div className="container">
+          <div className="footer-grid">
+            {/* Brand & Mission */}
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+                <EotcCrestSvg />
+                <div>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#ffffff' }}>
+                    {tr('brandName')}
+                  </div>
+                  <div style={{ fontSize: '0.75rem', color: '#fce29c', fontWeight: 600 }}>
+                    {tr('brandTagline')}
+                  </div>
+                </div>
+              </div>
+              <p style={{ margin: '0 0 12px', fontSize: '0.84rem', color: 'rgba(255,255,255,0.82)', lineHeight: 1.65 }}>
+                {lang === 'am'
+                  ? 'ለኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተ ክርስቲያን ምእመናን የአሥራትና መባዕ አስተዳደር፣ የበጎ አድራጎት ድጋፍ እና የሰንበት ት/ቤት ትምህርት የሚያቀርብ ብሔራዊ ዲጂታል መድረክ።'
+                  : 'A unified national digital platform for transparent tithe & offering stewardship, verified church charity support, and Sunday School education.'}
+              </p>
+              <div style={{ color: '#fce29c', fontWeight: 700, fontSize: '0.86rem' }}>
+                {tr('footerMotto')}
+              </div>
+            </div>
+
+            {/* Quick Links */}
+            <div>
+              <h4 className="footer-heading">
+                {lang === 'am' ? 'ዋና አገልግሎቶች' : 'Platform Services'}
+              </h4>
+              <div className="footer-links-col">
+                <button type="button" onClick={() => setPage('home')}>{tr('navHome')}</button>
+                <button type="button" onClick={() => setPage('tithe')}>{tr('navTithe')}</button>
+                <button type="button" onClick={() => setPage('charity')}>{tr('navCharity')}</button>
+                <button type="button" onClick={() => setPage('sundaySchool')}>{tr('navSundaySchool')}</button>
+                {user && (
+                  <>
+                    <button type="button" onClick={() => setPage('about')}>{tr('navAbout')}</button>
+                    <button type="button" onClick={() => setPage('contact')}>{tr('navContact')}</button>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Contact & Verification */}
+            <div>
+              <h4 className="footer-heading">
+                {lang === 'am' ? 'ድጋፍ እና መገናኛ' : 'Support & Contact'}
+              </h4>
+              <div className="footer-contact-list">
+                <div>
+                  <MapPin size={15} color="#fce29c" />
+                  <span>
+                    {lang === 'am'
+                      ? 'አራት ኪሎ፣ ጠቅላይ ቤተ ክህነት ግቢ፣ አዲስ አበባ'
+                      : 'Arat Kilo, EOTC Patriarchate, Addis Ababa'}
+                  </span>
+                </div>
+                <div>
+                  <Phone size={15} color="#fce29c" />
+                  <span>+251 11 123 4567</span>
+                </div>
+                <div>
+                  <Mail size={15} color="#fce29c" />
+                  <span>support@alegnta.org</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn btn-gold btn-sm"
+                style={{ marginTop: 12 }}
+                onClick={() => setVerifyModalOpen(true)}
+              >
+                <Search size={14} />
+                <span>{tr('verifyReceipt')}</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="footer-bottom">
+            <div>{tr('footerCopy')}</div>
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center', fontSize: '0.8rem', color: 'rgba(255,255,255,0.8)' }}>
+              <span>Telebirr</span>
+              <span>·</span>
+              <span>CBE Birr</span>
+              <span>·</span>
+              <span>Chapa</span>
+            </div>
           </div>
         </div>
       </footer>
