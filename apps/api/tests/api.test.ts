@@ -33,13 +33,13 @@ describe('Alegnta EOTC National Platform API', () => {
     await new Promise<void>((resolve) => server.close(() => resolve()));
   });
 
-  it('serves health check, parishes, and announcements, and restricts dioceses & analytics to staff/admins', async () => {
+  it('serves health check, dioceses, parishes, and announcements, and restricts parish summaries & analytics to staff/admins', async () => {
     const health = await request('/api/health');
     assert.equal(health.status, 200);
     assert.equal(health.body.status, 'ok');
 
-    const unauthDioceses = await request('/api/churches/dioceses');
-    assert.equal(unauthDioceses.status, 401);
+    const unauthSummary = await request('/api/churches/parishes/par-trinity/summary');
+    assert.equal(unauthSummary.status, 401);
 
     const unauthAnalytics = await request('/api/analytics/overview');
     assert.equal(unauthAnalytics.status, 401);
@@ -48,10 +48,10 @@ describe('Alegnta EOTC National Platform API', () => {
       method: 'POST',
       body: JSON.stringify({ email: 'member@alegnta.org', password: 'Password123!' }),
     });
-    const memberDioceses = await request('/api/churches/dioceses', {
+    const memberSummary = await request('/api/churches/parishes/par-trinity/summary', {
       headers: { Authorization: `Bearer ${memberLogin.body.token}` },
     });
-    assert.equal(memberDioceses.status, 403);
+    assert.equal(memberSummary.status, 403);
 
     const memberAnalytics = await request('/api/analytics/overview', {
       headers: { Authorization: `Bearer ${memberLogin.body.token}` },
@@ -62,9 +62,12 @@ describe('Alegnta EOTC National Platform API', () => {
       method: 'POST',
       body: JSON.stringify({ email: 'admin@alegnta.org', password: 'Password123!' }),
     });
-    const dioceses = await request('/api/churches/dioceses', {
+    const adminSummary = await request('/api/churches/parishes/par-trinity/summary', {
       headers: { Authorization: `Bearer ${adminLogin.body.token}` },
     });
+    assert.equal(adminSummary.status, 200);
+
+    const dioceses = await request('/api/churches/dioceses');
     assert.equal(dioceses.status, 200);
     assert.ok(dioceses.body.dioceses.length >= 4);
 

@@ -6,24 +6,16 @@ import { requireAuth, requireRole } from '../auth/crypto.js';
 export function createChurchesRouter(db: DatabaseSync): Router {
   const router = Router();
 
-  router.get(
-    '/dioceses',
-    requireAuth,
-    requireRole('NATIONAL_ADMIN', 'DIOCESE_ADMIN', 'PARISH_ADMIN', 'TEACHER'),
-    (_req, res) => {
-      const rows = db
-        .prepare(
-          `SELECT d.id, d.name, d.name_am AS nameAm, d.region, d.archbishop_name AS archbishopName,
-                  COUNT(p.id) AS parishCount
-           FROM dioceses d
-           LEFT JOIN parishes p ON p.diocese_id = d.id
-           GROUP BY d.id
-           ORDER BY d.name ASC`,
-        )
-        .all();
-      res.json({ dioceses: rows });
-    },
-  );
+  router.get('/dioceses', (_req, res) => {
+    const rows = db
+      .prepare(
+        `SELECT id, name, name_am AS nameAm, region
+         FROM dioceses
+         ORDER BY name ASC`,
+      )
+      .all();
+    res.json({ dioceses: rows });
+  });
 
   router.get('/parishes', (req, res) => {
     const { dioceseId, search } = req.query;

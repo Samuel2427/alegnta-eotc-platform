@@ -1103,9 +1103,18 @@ td {
   color: #fce29c;
 }
 
-.login-screen-night .login-card-subtitle,
-.login-screen-night .field label {
-  color: #b7c9be;
+.login-screen-night .login-card-subtitle {
+  color: #c9dbd0;
+}
+
+.login-card .field label {
+  color: #16241b;
+  font-weight: 700;
+}
+
+.login-screen-night .login-card .field label {
+  color: #fce29c !important;
+  font-weight: 700;
 }
 
 .login-screen-night .login-tabs {

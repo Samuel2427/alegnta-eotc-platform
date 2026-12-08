@@ -20,27 +20,37 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
-import type { Parish } from '@eotc/shared';
+import type { Diocese, Parish } from '@eotc/shared';
 import { useApp } from '../context/AppContext.tsx';
 import { api } from '../lib/api.ts';
 
 export function LoginPage() {
   const { lang, setLang, theme, toggleTheme, tr, setPage, intendedPage, loginSuccess, setVerifyModalOpen } = useApp();
   const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [dioceses, setDioceses] = useState<Diocese[]>([]);
   const [parishes, setParishes] = useState<Parish[]>([]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
+  const [dioceseId, setDioceseId] = useState('dio-addis');
   const [parishId, setParishId] = useState('par-trinity');
-  const [commitment, setCommitment] = useState('1500');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    api.getDioceses().then((res) => setDioceses(res.dioceses)).catch(() => {});
     api.getParishes().then((res) => setParishes(res.parishes)).catch(() => {});
   }, []);
+
+  const filteredParishes = parishes.filter((p) => !dioceseId || p.dioceseId === dioceseId);
+
+  const handleDioceseChange = (nextDioceseId: string) => {
+    setDioceseId(nextDioceseId);
+    const firstMatch = parishes.find((p) => p.dioceseId === nextDioceseId);
+    if (firstMatch) setParishId(firstMatch.id);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,7 +68,6 @@ export function LoginPage() {
           password,
           parishId,
           preferredLanguage: lang,
-          monthlyTitheCommitmentEtb: Number(commitment) || 0,
         });
         loginSuccess(res.token, res.user);
       }
@@ -340,36 +349,41 @@ export function LoginPage() {
                       required
                     />
                   </div>
+                  <div className="field">
+                    <label>{lang === 'am' ? 'ስልክ ቁጥር' : 'Phone Number'}</label>
+                    <input
+                      className="input"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+2519..."
+                      required
+                    />
+                  </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                     <div className="field">
-                      <label>{lang === 'am' ? 'ስልክ ቁጥር' : 'Phone'}</label>
-                      <input
-                        className="input"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        required
-                      />
+                      <label>{lang === 'am' ? 'ሀገረ ስብከት' : 'Diocese'}</label>
+                      <select
+                        className="select"
+                        value={dioceseId}
+                        onChange={(e) => handleDioceseChange(e.target.value)}
+                      >
+                        {dioceses.map((d) => (
+                          <option key={d.id} value={d.id}>
+                            {lang === 'am' ? d.nameAm : d.name}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                     <div className="field">
-                      <label>{lang === 'am' ? 'ወርሃዊ አሥራት (ETB)' : 'Monthly Tithe'}</label>
-                      <input
-                        className="input"
-                        type="number"
-                        min={0}
-                        value={commitment}
-                        onChange={(e) => setCommitment(e.target.value)}
-                      />
+                      <label>{lang === 'am' ? 'አጥቢያ ቤተ ክርስቲያን' : 'Home Parish'}</label>
+                      <select className="select" value={parishId} onChange={(e) => setParishId(e.target.value)}>
+                        {filteredParishes.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {lang === 'am' ? p.nameAm : p.name} ({p.city})
+                          </option>
+                        ))}
+                      </select>
                     </div>
-                  </div>
-                  <div className="field">
-                    <label>{lang === 'am' ? 'አጥቢያ ቤተ ክርስቲያን' : 'Home Parish'}</label>
-                    <select className="select" value={parishId} onChange={(e) => setParishId(e.target.value)}>
-                      {parishes.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {lang === 'am' ? p.nameAm : p.name} ({p.city})
-                        </option>
-                      ))}
-                    </select>
                   </div>
                 </>
               )}
