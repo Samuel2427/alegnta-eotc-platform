@@ -157,6 +157,18 @@
   color: #fce29c;
 }
 
+[data-theme='night'] .alert-success {
+  background: #16462e;
+  border-color: #3aa66f;
+  color: #fce29c;
+}
+
+[data-theme='night'] .alert-error {
+  background: #441616;
+  border-color: #b84444;
+  color: #ffd4d4;
+}
+
 * {
   box-sizing: border-box;
 }
