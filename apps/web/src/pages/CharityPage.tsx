@@ -12,6 +12,7 @@ import type {
   CharityDisbursement,
   PaymentMethod,
 } from '@eotc/shared';
+import { PaymentCheckoutModal, type CheckoutSummary } from '../components/PaymentCheckoutModal.tsx';
 import { ReceiptModal, type ReceiptData } from '../components/ReceiptModal.tsx';
 import { useApp } from '../context/AppContext.tsx';
 import { api } from '../lib/api.ts';
@@ -26,6 +27,7 @@ export function CharityPage() {
   const [amountEtb, setAmountEtb] = useState('1000');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('TELEBIRR');
   const [message, setMessage] = useState('');
+  const [checkout, setCheckout] = useState<CheckoutSummary | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
@@ -58,25 +60,45 @@ export function CharityPage() {
     EMERGENCY_RELIEF: { en: 'Emergency Relief', am: 'አስቸኳይ ርዳታ' },
   };
 
-  const handleDonate = async (e: React.FormEvent) => {
+  const handleDonate = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!selectedCampaign) return;
+    const numericAmount = Number(amountEtb);
+    if (!Number.isFinite(numericAmount) || numericAmount < 10) {
+      setError(lang === 'am' ? 'እባክዎ ትክክለኛ መጠን (ቢያንስ 10 ብር) ያስገቡ።' : 'Please enter at least 10 ETB.');
+      return;
+    }
+    setError('');
+    setCheckout({
+      recipientTitle: lang === 'am' ? selectedCampaign.titleAm : selectedCampaign.title,
+      contributionLabel: lang === 'am' ? 'የበጎ አድራጎት ድጋፍ' : 'Church Charity Support',
+      amountEtb: numericAmount,
+      paymentMethod,
+      payerAccount: user?.phone || donorName || '',
+    });
+  };
+
+  const handleConfirmCharityPayment = async (gatewayNote: string) => {
     if (!selectedCampaign) return;
     setError('');
     setBusy(true);
     try {
+      const combinedMessage = [message, gatewayNote].filter(Boolean).join(' · ');
       const res = await api.donateToCampaign(selectedCampaign.id, {
         amountEtb: Number(amountEtb),
         paymentMethod,
         donorName: donorName || undefined,
-        message: message || undefined,
+        message: combinedMessage || undefined,
       });
+      const camTitle = lang === 'am' ? selectedCampaign.titleAm : selectedCampaign.title;
+      setCheckout(null);
       setSelectedCampaign(null);
       setMessage('');
       loadData(category);
       setReceipt({
         receiptCode: res.donation.receiptCode,
         donorName: res.donation.donorName,
-        parishOrCampaign: lang === 'am' ? selectedCampaign.titleAm : selectedCampaign.title,
+        parishOrCampaign: camTitle,
         typeLabel: lang === 'am' ? 'የበጎ አድራጎት ድጋፍ' : 'Church Charity Support',
         amountEtb: res.donation.amountEtb,
         paymentMethod: res.donation.paymentMethod,
@@ -343,6 +365,14 @@ export function CharityPage() {
           </div>
         </div>
       )}
+
+      <PaymentCheckoutModal
+        checkout={checkout}
+        busy={busy}
+        error={error}
+        onCancel={() => setCheckout(null)}
+        onConfirm={handleConfirmCharityPayment}
+      />
 
       <ReceiptModal receipt={receipt} onClose={() => setReceipt(null)} />
     </div>

@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Building2,
   CheckCircle2,
+  CreditCard,
   HandHeart,
   QrCode,
   Receipt,
   Search,
+  Smartphone,
   Sparkles,
 } from 'lucide-react';
 import type {
@@ -13,11 +16,25 @@ import type {
   Parish,
   PaymentMethod,
 } from '@eotc/shared';
+import { PaymentCheckoutModal, type CheckoutSummary } from '../components/PaymentCheckoutModal.tsx';
 import { ReceiptModal, type ReceiptData } from '../components/ReceiptModal.tsx';
 import { useApp } from '../context/AppContext.tsx';
 import { api } from '../lib/api.ts';
 
 const PRESET_AMOUNTS = [200, 500, 1000, 1500, 2500, 5000];
+
+const GATEWAY_CARDS: Array<{
+  id: PaymentMethod;
+  titleEn: string;
+  titleAm: string;
+  sub: string;
+  accent: string;
+}> = [
+  { id: 'TELEBIRR', titleEn: 'telebirr', titleAm: 'ቴሌብር', sub: '*127# · ID 8810', accent: '#009fe3' },
+  { id: 'CBE_BIRR', titleEn: 'CBE Birr', titleAm: 'ሲቢኢ ብር', sub: '*847# · 881100', accent: '#6f2c91' },
+  { id: 'CHAPA', titleEn: 'Chapa', titleAm: 'ቻፓ', sub: 'Card & Wallet', accent: '#0e5b37' },
+  { id: 'BANK_TRANSFER', titleEn: 'Bank Transfer', titleAm: 'የባንክ ዝውውር', sub: 'CBE 1000248819201', accent: '#b87f14' },
+];
 
 export function TitheOfferingPage() {
   const { user, lang, tr, setAuthModalOpen, setVerifyModalOpen } = useApp();
@@ -34,10 +51,11 @@ export function TitheOfferingPage() {
   const [type, setType] = useState<ContributionType>('TITHE');
   const [amountEtb, setAmountEtb] = useState('1500');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('TELEBIRR');
-  const [payerPhone, setPayerPhone] = useState('0911200004');
+  const [payerPhone, setPayerPhone] = useState('');
   const [vowPurpose, setVowPurpose] = useState('');
   const [notes, setNotes] = useState('');
 
+  const [checkout, setCheckout] = useState<CheckoutSummary | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [activeReceipt, setActiveReceipt] = useState<ReceiptData | null>(null);
@@ -69,28 +87,47 @@ export function TitheOfferingPage() {
     BUILDING: tr('buildingLabel'),
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) {
       setAuthModalOpen(true);
       return;
     }
+    const numericAmount = Number(amountEtb);
+    if (!Number.isFinite(numericAmount) || numericAmount < 10) {
+      setError(lang === 'am' ? 'እባክዎ ትክክለኛ መጠን (ቢያንስ 10 ብር) ያስገቡ።' : 'Please enter a valid amount (minimum 10 ETB).');
+      return;
+    }
+    setError('');
+    const parishObj = parishes.find((p) => p.id === parishId);
+    setCheckout({
+      recipientTitle: parishObj ? (lang === 'am' ? parishObj.nameAm : parishObj.name) : parishId,
+      contributionLabel: typeLabelMap[type],
+      amountEtb: numericAmount,
+      paymentMethod,
+      payerAccount: payerPhone || user.phone || '',
+    });
+  };
+
+  const handleConfirmPayment = async (gatewayNote: string) => {
     setError('');
     setSubmitting(true);
     try {
+      const combinedNotes = [notes, gatewayNote].filter(Boolean).join(' · ');
       const res = await api.createContribution({
         parishId,
         type,
         amountEtb: Number(amountEtb),
         paymentMethod,
-        payerPhone,
+        payerPhone: payerPhone || undefined,
         vowPurpose: type === 'VOW' ? vowPurpose : undefined,
-        notes: notes || undefined,
+        notes: combinedNotes || undefined,
       });
       const c = res.contribution;
       setContributions((prev) => [c, ...prev]);
       const refreshed = await api.getMyContributions();
       setSummary(refreshed.summary);
+      setCheckout(null);
       setActiveReceipt({
         receiptCode: c.receiptCode,
         donorName: c.donorName,
@@ -239,24 +276,62 @@ export function TitheOfferingPage() {
 
             <div className="field">
               <label>{tr('paymentChannel')}</label>
-              <div className="chip-row">
-                {(
-                  [
-                    { id: 'TELEBIRR', label: 'Telebirr' },
-                    { id: 'CBE_BIRR', label: 'CBE Birr' },
-                    { id: 'CHAPA', label: 'Chapa' },
-                    { id: 'BANK_TRANSFER', label: lang === 'am' ? 'የባንክ ዝውውር' : 'Bank Transfer' },
-                  ] as Array<{ id: PaymentMethod; label: string }>
-                ).map((pm) => (
-                  <button
-                    key={pm.id}
-                    type="button"
-                    className={`choice-chip ${paymentMethod === pm.id ? 'selected' : ''}`}
-                    onClick={() => setPaymentMethod(pm.id)}
-                  >
-                    {pm.label}
-                  </button>
-                ))}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, 1fr)',
+                  gap: 10,
+                }}
+              >
+                {GATEWAY_CARDS.map((gw) => {
+                  const selected = paymentMethod === gw.id;
+                  return (
+                    <button
+                      key={gw.id}
+                      type="button"
+                      onClick={() => setPaymentMethod(gw.id)}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 10,
+                        padding: '10px 12px',
+                        borderRadius: 12,
+                        textAlign: 'left',
+                        cursor: 'pointer',
+                        border: selected ? `2px solid ${gw.accent}` : '1px solid var(--border-soft)',
+                        background: selected ? 'var(--green-100)' : 'var(--cream-50)',
+                      }}
+                    >
+                      <span
+                        style={{
+                          width: 32,
+                          height: 32,
+                          borderRadius: 9,
+                          background: gw.accent,
+                          color: '#fff',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                        }}
+                      >
+                        {gw.id === 'BANK_TRANSFER' ? (
+                          <Building2 size={16} />
+                        ) : gw.id === 'CHAPA' ? (
+                          <CreditCard size={16} />
+                        ) : (
+                          <Smartphone size={16} />
+                        )}
+                      </span>
+                      <span>
+                        <div style={{ fontWeight: 800, fontSize: '0.84rem', color: 'var(--ink-900)' }}>
+                          {lang === 'am' ? gw.titleAm : gw.titleEn}
+                        </div>
+                        <div style={{ fontSize: '0.72rem', color: 'var(--ink-500)' }}>{gw.sub}</div>
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -397,6 +472,14 @@ export function TitheOfferingPage() {
           )}
         </section>
       </div>
+
+      <PaymentCheckoutModal
+        checkout={checkout}
+        busy={submitting}
+        error={error}
+        onCancel={() => setCheckout(null)}
+        onConfirm={handleConfirmPayment}
+      />
 
       <ReceiptModal receipt={activeReceipt} onClose={() => setActiveReceipt(null)} />
     </div>
