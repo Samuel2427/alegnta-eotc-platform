@@ -101,6 +101,11 @@ export function TitheOfferingPage() {
     setError('');
     const parishObj = parishes.find((p) => p.id === parishId);
     setCheckout({
+      kind: 'CONTRIBUTION',
+      parishId,
+      contributionType: type,
+      vowPurpose: type === 'VOW' ? vowPurpose : undefined,
+      notes: notes || undefined,
       recipientTitle: parishObj ? (lang === 'am' ? parishObj.nameAm : parishObj.name) : parishId,
       contributionLabel: typeLabelMap[type],
       amountEtb: numericAmount,
@@ -113,23 +118,29 @@ export function TitheOfferingPage() {
     gatewayNote,
     proofFileName,
     proofDataUrl,
+    verifiedRecord,
   }: CheckoutConfirmationPayload) => {
     setError('');
     setSubmitting(true);
     try {
-      const combinedNotes = [notes, gatewayNote].filter(Boolean).join(' · ');
-      const res = await api.createContribution({
-        parishId,
-        type,
-        amountEtb: Number(amountEtb),
-        paymentMethod,
-        payerPhone: payerPhone || undefined,
-        vowPurpose: type === 'VOW' ? vowPurpose : undefined,
-        notes: combinedNotes || undefined,
-        proofFileName,
-        proofDataUrl,
-      });
-      const c = res.contribution;
+      let c: Contribution;
+      if (verifiedRecord) {
+        c = verifiedRecord as unknown as Contribution;
+      } else {
+        const combinedNotes = [notes, gatewayNote].filter(Boolean).join(' · ');
+        const res = await api.createContribution({
+          parishId,
+          type,
+          amountEtb: Number(amountEtb),
+          paymentMethod,
+          payerPhone: payerPhone || undefined,
+          vowPurpose: type === 'VOW' ? vowPurpose : undefined,
+          notes: combinedNotes || undefined,
+          proofFileName,
+          proofDataUrl,
+        });
+        c = res.contribution;
+      }
       setContributions((prev) => [c, ...prev]);
       const refreshed = await api.getMyContributions();
       setSummary(refreshed.summary);

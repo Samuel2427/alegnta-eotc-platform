@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Building2,
   Check,
+  CheckCircle2,
   Copy,
   CreditCard,
+  ExternalLink,
   FileImage,
   Lock,
   ShieldCheck,
@@ -12,15 +14,29 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import type { PaymentMethod } from '@eotc/shared';
+import type { ContributionType, PaymentMethod } from '@eotc/shared';
 import { useApp } from '../context/AppContext.tsx';
+import { api } from '../lib/api.ts';
 
 export interface CheckoutSummary {
+  kind: 'CONTRIBUTION' | 'CHARITY';
+  parishId?: string;
+  campaignId?: string;
+  contributionType?: ContributionType;
+  vowPurpose?: string;
+  notes?: string;
   recipientTitle: string;
   contributionLabel: string;
   amountEtb: number;
   paymentMethod: PaymentMethod;
   payerAccount: string;
+}
+
+export interface CheckoutConfirmationPayload {
+  gatewayNote: string;
+  proofFileName?: string;
+  proofDataUrl?: string;
+  verifiedRecord?: Record<string, unknown>;
 }
 
 const GATEWAY_INFO: Record<
@@ -36,8 +52,8 @@ const GATEWAY_INFO: Record<
   }
 > = {
   TELEBIRR: {
-    nameEn: 'telebirr Pay',
-    nameAm: 'ቴሌብር (telebirr)',
+    nameEn: 'telebirr Phone Push (via Chapa)',
+    nameAm: 'ቴሌብር (ወደ ስልክ የሚላክ ክፍያ)',
     accent: '#009fe3',
     merchantCode: 'EOTC-8810',
     bankName: 'Ethio telecom telebirr',
@@ -45,8 +61,8 @@ const GATEWAY_INFO: Record<
     ussd: '*127#',
   },
   CBE_BIRR: {
-    nameEn: 'CBE Birr Wallet',
-    nameAm: 'ሲቢኢ ብር (CBE Birr)',
+    nameEn: 'CBE Birr Wallet Push (via Chapa)',
+    nameAm: 'ሲቢኢ ብር (ወደ ስልክ የሚላክ ክፍያ)',
     accent: '#6f2c91',
     merchantCode: '881100',
     bankName: 'Commercial Bank of Ethiopia',
@@ -73,12 +89,6 @@ const GATEWAY_INFO: Record<
   },
 };
 
-export interface CheckoutConfirmationPayload {
-  gatewayNote: string;
-  proofFileName?: string;
-  proofDataUrl?: string;
-}
-
 export function PaymentCheckoutModal({
   checkout,
   busy,
@@ -93,16 +103,39 @@ export function PaymentCheckoutModal({
   onConfirm: (payload: CheckoutConfirmationPayload) => Promise<void>;
 }) {
   const { lang } = useApp();
-  const [otpOrRef, setOtpOrRef] = useState('');
-  const [chapaRail, setChapaRail] = useState('telebirr');
+  const [phone, setPhone] = useState('');
+  const [bankRef, setBankRef] = useState('');
   const [copied, setCopied] = useState(false);
   const [proofFileName, setProofFileName] = useState('');
   const [proofDataUrl, setProofDataUrl] = useState('');
   const [fileError, setFileError] = useState('');
 
+  const [gatewayMode, setGatewayMode] = useState<'LIVE_CHAPA' | 'SANDBOX'>('SANDBOX');
+  const [initiated, setInitiated] = useState<{
+    mode: 'LIVE_CHAPA' | 'SANDBOX';
+    txRef: string;
+    checkoutUrl: string | null;
+    message: string;
+  } | null>(null);
+  const [localError, setLocalError] = useState('');
+  const [localBusy, setLocalBusy] = useState(false);
+
+  useEffect(() => {
+    if (checkout) {
+      setPhone(checkout.payerAccount || '');
+      setInitiated(null);
+      setLocalError('');
+      api
+        .getPaymentConfig()
+        .then((cfg) => setGatewayMode(cfg.mode))
+        .catch(() => {});
+    }
+  }, [checkout]);
+
   if (!checkout) return null;
 
   const info = GATEWAY_INFO[checkout.paymentMethod];
+  const isMobileOrChapa = checkout.paymentMethod !== 'BANK_TRANSFER';
 
   const handleCopy = () => {
     if (navigator.clipboard) {
@@ -130,23 +163,68 @@ export function PaymentCheckoutModal({
     reader.readAsDataURL(file);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleInitiatePhonePush = async (e: React.FormEvent) => {
     e.preventDefault();
-    const detail =
-      checkout.paymentMethod === 'CHAPA'
-        ? `Chapa (${chapaRail})`
-        : otpOrRef.trim()
-          ? `Ref/OTP: ${otpOrRef.trim()}`
-          : info.merchantCode;
+    setLocalError('');
+    setLocalBusy(true);
+    try {
+      const res = await api.initiateChapaPayment({
+        kind: checkout.kind,
+        parishId: checkout.parishId,
+        campaignId: checkout.campaignId,
+        type: checkout.contributionType,
+        amountEtb: checkout.amountEtb,
+        paymentMethod: checkout.paymentMethod,
+        phone: phone.trim(),
+        vowPurpose: checkout.vowPurpose,
+        notes: checkout.notes,
+        proofFileName: proofFileName || undefined,
+        proofDataUrl: proofDataUrl || undefined,
+      });
+      setInitiated(res);
+    } catch (err) {
+      setLocalError(err instanceof Error ? err.message : 'Unable to send payment request.');
+    } finally {
+      setLocalBusy(false);
+    }
+  };
+
+  const handleVerifyAndComplete = async () => {
+    if (!initiated) return;
+    setLocalError('');
+    setLocalBusy(true);
+    try {
+      const verified = await api.verifyChapaPayment(initiated.txRef);
+      await onConfirm({
+        gatewayNote: `Ref: ${initiated.txRef}`,
+        proofFileName: proofFileName || undefined,
+        proofDataUrl: proofDataUrl || undefined,
+        verifiedRecord: verified.record,
+      });
+      setProofFileName('');
+      setProofDataUrl('');
+      setInitiated(null);
+    } catch (err) {
+      setLocalError(err instanceof Error ? err.message : 'Verification failed.');
+    } finally {
+      setLocalBusy(false);
+    }
+  };
+
+  const handleBankSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
     await onConfirm({
-      gatewayNote: detail,
+      gatewayNote: bankRef.trim() ? `Bank FT: ${bankRef.trim()}` : info.merchantCode,
       proofFileName: proofFileName || undefined,
       proofDataUrl: proofDataUrl || undefined,
     });
-    setOtpOrRef('');
+    setBankRef('');
     setProofFileName('');
     setProofDataUrl('');
   };
+
+  const combinedError = localError || error;
+  const isBusy = localBusy || busy;
 
   return (
     <div className="modal-backdrop" onClick={onCancel}>
@@ -158,7 +236,7 @@ export function PaymentCheckoutModal({
             justifyContent: 'space-between',
             alignItems: 'center',
             paddingBottom: 14,
-            marginBottom: 16,
+            marginBottom: 14,
             borderBottom: '1px solid var(--border-soft)',
           }}
         >
@@ -197,6 +275,29 @@ export function PaymentCheckoutModal({
           </button>
         </div>
 
+        {/* Live vs Sandbox Status */}
+        {isMobileOrChapa && (
+          <div
+            style={{
+              marginBottom: 12,
+              padding: '8px 12px',
+              borderRadius: 10,
+              fontSize: '0.78rem',
+              fontWeight: 700,
+              background: gatewayMode === 'LIVE_CHAPA' ? 'var(--green-100)' : 'var(--gold-100)',
+              color: gatewayMode === 'LIVE_CHAPA' ? 'var(--green-accent)' : 'var(--gold-text)',
+            }}
+          >
+            {gatewayMode === 'LIVE_CHAPA'
+              ? lang === 'am'
+                ? '✓ ቀጥታ ከChapa / telebirr ጋር ተገናኝቷል — ወደ ስልክዎ የክፍያ ጥያቄ ይላካል።'
+                : '✓ Live Chapa / telebirr Gateway Connected — Real phone prompt enabled.'
+              : lang === 'am'
+                ? '⚠ የሙከራ ሁነታ (Sandbox) — ወደ እውነተኛ ስልክ ጥያቄ ለመላክ በapps/api/.env ውስጥ CHAPA_SECRET_KEY ያስገቡ።'
+                : '⚠ Sandbox Mode — Add CHAPA_SECRET_KEY in apps/api/.env to push real prompts to your phone.'}
+          </div>
+        )}
+
         {/* Summary Card */}
         <div
           style={{
@@ -204,28 +305,22 @@ export function PaymentCheckoutModal({
             border: '1px solid var(--border-soft)',
             borderRadius: 14,
             padding: 14,
-            marginBottom: 16,
+            marginBottom: 14,
             display: 'grid',
             gap: 8,
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem' }}>
-            <span style={{ color: 'var(--ink-500)' }}>
-              {lang === 'am' ? 'ተቀባይ' : 'Recipient'}
-            </span>
-            <strong style={{ textAlign: 'right', color: 'var(--ink-900)' }}>
-              {checkout.recipientTitle}
-            </strong>
+            <span style={{ color: 'var(--ink-500)' }}>{lang === 'am' ? 'ተቀባይ' : 'Recipient'}</span>
+            <strong style={{ textAlign: 'right', color: 'var(--ink-900)' }}>{checkout.recipientTitle}</strong>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem' }}>
-            <span style={{ color: 'var(--ink-500)' }}>
-              {lang === 'am' ? 'ዓላማ' : 'Purpose'}
-            </span>
+            <span style={{ color: 'var(--ink-500)' }}>{lang === 'am' ? 'ዓላማ' : 'Purpose'}</span>
             <strong style={{ color: 'var(--gold-text)' }}>{checkout.contributionLabel}</strong>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem' }}>
             <span style={{ color: 'var(--ink-500)' }}>
-              {lang === 'am' ? 'የቤተ ክርስቲያን መለያ' : 'Church Merchant / Acct'}
+              {lang === 'am' ? 'የቤተ ክርስቲያን መለያ' : 'Merchant / Account'}
             </span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
               <strong style={{ fontFamily: 'monospace' }}>{info.accountNo}</strong>
@@ -240,7 +335,6 @@ export function PaymentCheckoutModal({
                   padding: 0,
                   display: 'inline-flex',
                 }}
-                title="Copy account"
               >
                 {copied ? <Check size={14} /> : <Copy size={14} />}
               </button>
@@ -264,197 +358,275 @@ export function PaymentCheckoutModal({
           </div>
         </div>
 
-        {error && (
+        {combinedError && (
           <div className="alert-error" style={{ marginBottom: 12 }}>
-            {error}
+            {combinedError}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="form-grid">
-          {checkout.paymentMethod === 'CHAPA' ? (
-            <div className="field">
-              <label>{lang === 'am' ? 'በቻፓ የክፍያ አማራጭ ይምረጡ' : 'Select Chapa Payment Rail'}</label>
-              <div className="chip-row">
-                {[
-                  { id: 'telebirr', label: 'telebirr' },
-                  { id: 'cbebirr', label: 'CBE Birr' },
-                  { id: 'amole', label: 'Amole' },
-                  { id: 'card', label: 'Visa / Mastercard' },
-                ].map((rail) => (
-                  <button
-                    key={rail.id}
-                    type="button"
-                    className={`choice-chip ${chapaRail === rail.id ? 'selected' : ''}`}
-                    onClick={() => setChapaRail(rail.id)}
+        {isMobileOrChapa ? (
+          !initiated ? (
+            <form onSubmit={handleInitiatePhonePush} className="form-grid">
+              <div className="field">
+                <label>
+                  {lang === 'am'
+                    ? 'የክፍያ ስልክ ቁጥር (telebirr / CBE Birr)'
+                    : 'Your Ethiopian Phone Number (telebirr / CBE Birr)'}
+                </label>
+                <input
+                  className="input"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="0911223344"
+                  required
+                />
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.78rem', color: 'var(--ink-500)' }}>
+                <Lock size={13} color="var(--green-accent)" />
+                <span>
+                  {lang === 'am'
+                    ? 'ቁጥሩን ሲልኩ በስልክዎ ላይ የይለፍ ቃል (PIN) ማረጋገጫ ይመጣልዎታል።'
+                    : 'A payment authorization prompt will be sent to your phone to enter your PIN.'}
+                </span>
+              </div>
+
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button type="button" className="btn btn-outline" style={{ flex: 1 }} onClick={onCancel}>
+                  {lang === 'am' ? 'ተመለስ' : 'Cancel'}
+                </button>
+                <button type="submit" className="btn btn-gold" style={{ flex: 1.5 }} disabled={isBusy}>
+                  <Smartphone size={16} />
+                  <span>
+                    {isBusy
+                      ? lang === 'am'
+                        ? 'በመላክ ላይ...'
+                        : 'Sending Prompt...'
+                      : lang === 'am'
+                        ? 'ወደ ስልኬ የክፍያ ጥያቄ ላክ'
+                        : 'Send Payment Prompt to Phone'}
+                  </span>
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="form-grid">
+              <div className="alert-success">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                  <CheckCircle2 size={17} />
+                  <strong>
+                    {lang === 'am' ? 'የክፍያ ጥያቄ ተልኳል!' : 'Payment Request Initiated!'}
+                  </strong>
+                </div>
+                <div style={{ fontSize: '0.82rem' }}>{initiated.message}</div>
+                <div style={{ fontSize: '0.78rem', marginTop: 6, fontFamily: 'monospace' }}>
+                  Ref: {initiated.txRef}
+                </div>
+              </div>
+
+              {initiated.checkoutUrl && (
+                <a
+                  href={initiated.checkoutUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-outline"
+                  style={{ width: '100%' }}
+                >
+                  <ExternalLink size={15} />
+                  <span>{lang === 'am' ? 'በChapa ገጽ ክፍያውን ይጨርሱ' : 'Open Chapa Payment Page'}</span>
+                </a>
+              )}
+
+              {/* Optional Screenshot Upload after payment */}
+              <div className="field">
+                <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <FileImage size={14} />
+                  <span>
+                    {lang === 'am'
+                      ? 'የክፍያ ማረጋገጫ ስክሪንሾት / ሰነድ ያስገቡ (አማራጭ)'
+                      : 'Upload Payment Screenshot / Receipt (Optional)'}
+                  </span>
+                </label>
+                {!proofDataUrl ? (
+                  <label
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 8,
+                      padding: '10px 14px',
+                      borderRadius: 12,
+                      border: '1.5px dashed var(--green-accent)',
+                      background: 'var(--cream-50)',
+                      color: 'var(--ink-700)',
+                      cursor: 'pointer',
+                      fontSize: '0.82rem',
+                      fontWeight: 700,
+                    }}
                   >
-                    {rail.label}
-                  </button>
-                ))}
+                    <Upload size={15} color="var(--green-accent)" />
+                    <span>{lang === 'am' ? 'ስክሪንሾት / PDF ይምረጡ' : 'Choose Screenshot / PDF'}</span>
+                    <input
+                      type="file"
+                      accept="image/*,application/pdf"
+                      onChange={handleFileChange}
+                      style={{ display: 'none' }}
+                    />
+                  </label>
+                ) : (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '8px 12px',
+                      borderRadius: 12,
+                      background: 'var(--green-100)',
+                    }}
+                  >
+                    <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--heading-accent)' }}>
+                      {proofFileName}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProofFileName('');
+                        setProofDataUrl('');
+                      }}
+                      style={{ background: 'none', border: 'none', color: '#d32f2f', cursor: 'pointer' }}
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                )}
+                {fileError && <div style={{ color: '#d32f2f', fontSize: '0.78rem' }}>{fileError}</div>}
+              </div>
+
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button type="button" className="btn btn-outline" style={{ flex: 1 }} onClick={onCancel}>
+                  {lang === 'am' ? 'ተመለስ' : 'Cancel'}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-green"
+                  style={{ flex: 1.5 }}
+                  disabled={isBusy}
+                  onClick={handleVerifyAndComplete}
+                >
+                  <ShieldCheck size={16} />
+                  <span>
+                    {isBusy
+                      ? lang === 'am'
+                        ? 'በማረጋገጥ ላይ...'
+                        : 'Verifying...'
+                      : lang === 'am'
+                        ? 'ክፍያውን አረጋግጥና ደረሰኝ ውሰድ'
+                        : 'Verify Payment & Get Receipt'}
+                  </span>
+                </button>
               </div>
             </div>
-          ) : (
+          )
+        ) : (
+          <form onSubmit={handleBankSubmit} className="form-grid">
             <div className="field">
               <label>
-                {checkout.paymentMethod === 'BANK_TRANSFER'
-                  ? lang === 'am'
-                    ? 'የባንክ ትራንዛክሽን ቁጥር (FT / Reference)'
-                    : 'Bank Transfer Reference (FT / Receipt No.)'
-                  : lang === 'am'
-                    ? `የማረጋገጫ ኮድ / PIN (${checkout.payerAccount || 'Mobile Wallet'})`
-                    : `SMS Verification Code / PIN (${checkout.payerAccount || 'Mobile Wallet'})`}
+                {lang === 'am'
+                  ? 'የባንክ ትራንዛክሽን ቁጥር (FT / Reference)'
+                  : 'Bank Transfer Reference (FT / Receipt No.)'}
               </label>
               <input
                 className="input"
-                value={otpOrRef}
-                onChange={(e) => setOtpOrRef(e.target.value)}
-                placeholder={
-                  checkout.paymentMethod === 'BANK_TRANSFER'
-                    ? 'FT26120900142'
-                    : lang === 'am'
-                      ? 'ባለ 6 አሃዝ ኮድ ያስገቡ (ለምሳሌ 123456)'
-                      : 'Enter 6-digit confirmation code (e.g. 123456)'
-                }
+                value={bankRef}
+                onChange={(e) => setBankRef(e.target.value)}
+                placeholder="FT26120900142"
                 required
               />
             </div>
-          )}
 
-          {/* Payment Screenshot / Receipt Document Upload */}
-          <div className="field">
-            <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <FileImage size={14} />
-              <span>
-                {lang === 'am'
-                  ? 'የክፍያ ማረጋገጫ ስክሪንሾት / ሰነድ ያስገቡ'
-                  : 'Upload Payment Screenshot / Receipt Document'}
-              </span>
-            </label>
-
-            {!proofDataUrl ? (
-              <label
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 8,
-                  padding: '12px 14px',
-                  borderRadius: 12,
-                  border: '1.5px dashed var(--green-accent)',
-                  background: 'var(--cream-50)',
-                  color: 'var(--ink-700)',
-                  cursor: 'pointer',
-                  fontSize: '0.84rem',
-                  fontWeight: 700,
-                }}
-              >
-                <Upload size={16} color="var(--green-accent)" />
+            <div className="field">
+              <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <FileImage size={14} />
                 <span>
                   {lang === 'am'
-                    ? 'ስክሪንሾት (PNG/JPG) ወይም PDF ይምረጡ'
-                    : 'Choose Screenshot (PNG/JPG) or PDF'}
+                    ? 'የክፍያ ማረጋገጫ ስክሪንሾት / ሰነድ ያስገቡ'
+                    : 'Upload Payment Screenshot / Receipt Document'}
                 </span>
-                <input
-                  type="file"
-                  accept="image/*,application/pdf"
-                  onChange={handleFileChange}
-                  style={{ display: 'none' }}
-                />
               </label>
-            ) : (
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 10,
-                  padding: '8px 12px',
-                  borderRadius: 12,
-                  border: '1px solid var(--border-soft)',
-                  background: 'var(--green-100)',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                  {proofDataUrl.startsWith('data:image/') ? (
-                    <img
-                      src={proofDataUrl}
-                      alt={proofFileName}
-                      style={{ width: 42, height: 42, borderRadius: 8, objectFit: 'cover', flexShrink: 0 }}
-                    />
-                  ) : (
-                    <FileImage size={22} color="var(--green-accent)" />
-                  )}
-                  <span
-                    style={{
-                      fontSize: '0.82rem',
-                      fontWeight: 700,
-                      color: 'var(--heading-accent)',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
+              {!proofDataUrl ? (
+                <label
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 8,
+                    padding: '10px 14px',
+                    borderRadius: 12,
+                    border: '1.5px dashed var(--green-accent)',
+                    background: 'var(--cream-50)',
+                    color: 'var(--ink-700)',
+                    cursor: 'pointer',
+                    fontSize: '0.82rem',
+                    fontWeight: 700,
+                  }}
+                >
+                  <Upload size={15} color="var(--green-accent)" />
+                  <span>{lang === 'am' ? 'ስክሪንሾት / PDF ይምረጡ' : 'Choose Screenshot / PDF'}</span>
+                  <input
+                    type="file"
+                    accept="image/*,application/pdf"
+                    onChange={handleFileChange}
+                    style={{ display: 'none' }}
+                  />
+                </label>
+              ) : (
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '8px 12px',
+                    borderRadius: 12,
+                    background: 'var(--green-100)',
+                  }}
+                >
+                  <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--heading-accent)' }}>
                     {proofFileName}
                   </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProofFileName('');
+                      setProofDataUrl('');
+                    }}
+                    style={{ background: 'none', border: 'none', color: '#d32f2f', cursor: 'pointer' }}
+                  >
+                    <Trash2 size={15} />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setProofFileName('');
-                    setProofDataUrl('');
-                  }}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    cursor: 'pointer',
-                    color: '#d32f2f',
-                    display: 'inline-flex',
-                  }}
-                  title="Remove"
-                >
-                  <Trash2 size={16} />
-                </button>
-              </div>
-            )}
-            {fileError && (
-              <div style={{ color: '#d32f2f', fontSize: '0.78rem', marginTop: 4 }}>{fileError}</div>
-            )}
-          </div>
+              )}
+              {fileError && <div style={{ color: '#d32f2f', fontSize: '0.78rem' }}>{fileError}</div>}
+            </div>
 
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              fontSize: '0.78rem',
-              color: 'var(--ink-500)',
-            }}
-          >
-            <Lock size={13} color="var(--green-accent)" />
-            <span>
-              {lang === 'am'
-                ? 'ክፍያው እንደተረጋገጠ በቀጥታ የተረጋገጠ የQR ዲጂታል ደረሰኝ ይዘጋጃል።'
-                : 'Verified digital QR receipt is issued immediately upon confirmation.'}
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
-            <button type="button" className="btn btn-outline" style={{ flex: 1 }} onClick={onCancel}>
-              {lang === 'am' ? 'ተመለስ' : 'Cancel'}
-            </button>
-            <button type="submit" className="btn btn-gold" style={{ flex: 1.4 }} disabled={busy}>
-              <ShieldCheck size={16} />
-              <span>
-                {busy
-                  ? lang === 'am'
-                    ? 'በማረጋገጥ ላይ...'
-                    : 'Verifying Payment...'
-                  : lang === 'am'
-                    ? `ክፍያውን አረጋግጥ (${checkout.amountEtb.toLocaleString()} ብር)`
-                    : `Authorize & Pay ${checkout.amountEtb.toLocaleString()} ETB`}
-              </span>
-            </button>
-          </div>
-        </form>
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button type="button" className="btn btn-outline" style={{ flex: 1 }} onClick={onCancel}>
+                {lang === 'am' ? 'ተመለስ' : 'Cancel'}
+              </button>
+              <button type="submit" className="btn btn-gold" style={{ flex: 1.5 }} disabled={isBusy}>
+                <ShieldCheck size={16} />
+                <span>
+                  {isBusy
+                    ? lang === 'am'
+                      ? 'በማረጋገጥ ላይ...'
+                      : 'Confirming...'
+                    : lang === 'am'
+                      ? 'ክፍያውን አረጋግጥ'
+                      : 'Confirm Bank Transfer'}
+                </span>
+              </button>
+            </div>
+          </form>
+        )}
       </div>
     </div>
   );

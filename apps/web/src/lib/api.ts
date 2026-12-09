@@ -134,6 +134,44 @@ export const api = {
       record: Record<string, unknown>;
     }>(`/contributions/verify/${encodeURIComponent(receiptCode)}`),
 
+  // Payments (Chapa / Telebirr Push)
+  getPaymentConfig: () =>
+    apiFetch<{ chapaConfigured: boolean; mode: 'LIVE_CHAPA' | 'SANDBOX' }>('/payments/config'),
+
+  initiateChapaPayment: (payload: {
+    kind: 'CONTRIBUTION' | 'CHARITY';
+    parishId?: string;
+    campaignId?: string;
+    type?: ContributionType;
+    amountEtb: number;
+    paymentMethod: PaymentMethod;
+    phone?: string;
+    vowPurpose?: string;
+    notes?: string;
+    proofFileName?: string;
+    proofDataUrl?: string;
+  }) =>
+    apiFetch<{
+      mode: 'LIVE_CHAPA' | 'SANDBOX';
+      txRef: string;
+      receiptCode: string;
+      phone: string | null;
+      checkoutUrl: string | null;
+      message: string;
+    }>('/payments/chapa/initiate', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  verifyChapaPayment: (txRef: string) =>
+    apiFetch<{
+      verified: boolean;
+      kind: 'CONTRIBUTION' | 'CHARITY_DONATION';
+      record: Record<string, unknown>;
+    }>(`/payments/chapa/verify/${encodeURIComponent(txRef)}`, {
+      method: 'POST',
+    }),
+
   // Charity
   getCampaigns: (category?: string) =>
     apiFetch<{ campaigns: CharityCampaign[]; disbursements: CharityDisbursement[] }>(

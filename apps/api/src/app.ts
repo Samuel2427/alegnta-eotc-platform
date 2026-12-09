@@ -8,6 +8,7 @@ import { createAuthRouter } from './routes/auth.js';
 import { createCharityRouter } from './routes/charity.js';
 import { createChurchesRouter } from './routes/churches.js';
 import { createContributionsRouter } from './routes/contributions.js';
+import { createPaymentsRouter } from './routes/payments.js';
 import { createSundaySchoolRouter } from './routes/sundaySchool.js';
 
 export function createApp(options?: { dbPath?: string }): { app: Express; db: DatabaseSync } {
@@ -25,6 +26,7 @@ export function createApp(options?: { dbPath?: string }): { app: Express; db: Da
   app.use('/api/auth', createAuthRouter(db));
   app.use('/api/churches', createChurchesRouter(db));
   app.use('/api/contributions', createContributionsRouter(db));
+  app.use('/api/payments', createPaymentsRouter(db));
   app.use('/api/charity', createCharityRouter(db));
   app.use('/api/sunday-school', createSundaySchoolRouter(db));
   app.use('/api/analytics', createAnalyticsRouter(db));

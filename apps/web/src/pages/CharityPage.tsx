@@ -70,6 +70,9 @@ export function CharityPage() {
     }
     setError('');
     setCheckout({
+      kind: 'CHARITY',
+      campaignId: selectedCampaign.id,
+      notes: message || undefined,
       recipientTitle: lang === 'am' ? selectedCampaign.titleAm : selectedCampaign.title,
       contributionLabel: lang === 'am' ? 'የበጎ አድራጎት ድጋፍ' : 'Church Charity Support',
       amountEtb: numericAmount,
@@ -82,36 +85,49 @@ export function CharityPage() {
     gatewayNote,
     proofFileName,
     proofDataUrl,
+    verifiedRecord,
   }: CheckoutConfirmationPayload) => {
     if (!selectedCampaign) return;
     setError('');
     setBusy(true);
     try {
-      const combinedMessage = [message, gatewayNote].filter(Boolean).join(' · ');
-      const res = await api.donateToCampaign(selectedCampaign.id, {
-        amountEtb: Number(amountEtb),
-        paymentMethod,
-        donorName: donorName || undefined,
-        message: combinedMessage || undefined,
-        proofFileName,
-        proofDataUrl,
-      });
       const camTitle = lang === 'am' ? selectedCampaign.titleAm : selectedCampaign.title;
+      const d = verifiedRecord
+        ? (verifiedRecord as {
+            receiptCode: string;
+            donorName: string;
+            amountEtb: number;
+            paymentMethod: PaymentMethod;
+            ethiopianDate: string;
+            message?: string | null;
+            proofFileName?: string | null;
+            proofDataUrl?: string | null;
+          })
+        : (
+            await api.donateToCampaign(selectedCampaign.id, {
+              amountEtb: Number(amountEtb),
+              paymentMethod,
+              donorName: donorName || undefined,
+              message: [message, gatewayNote].filter(Boolean).join(' · ') || undefined,
+              proofFileName,
+              proofDataUrl,
+            })
+          ).donation;
       setCheckout(null);
       setSelectedCampaign(null);
       setMessage('');
       loadData(category);
       setReceipt({
-        receiptCode: res.donation.receiptCode,
-        donorName: res.donation.donorName,
+        receiptCode: d.receiptCode,
+        donorName: d.donorName,
         parishOrCampaign: camTitle,
         typeLabel: lang === 'am' ? 'የበጎ አድራጎት ድጋፍ' : 'Church Charity Support',
-        amountEtb: res.donation.amountEtb,
-        paymentMethod: res.donation.paymentMethod,
-        ethiopianDate: res.donation.ethiopianDate,
-        notes: res.donation.message,
-        proofFileName: res.donation.proofFileName,
-        proofDataUrl: res.donation.proofDataUrl,
+        amountEtb: d.amountEtb,
+        paymentMethod: d.paymentMethod,
+        ethiopianDate: d.ethiopianDate,
+        notes: d.message,
+        proofFileName: d.proofFileName,
+        proofDataUrl: d.proofDataUrl,
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Donation failed');

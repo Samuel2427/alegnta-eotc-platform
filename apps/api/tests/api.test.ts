@@ -114,6 +114,34 @@ describe('Alegnta EOTC National Platform API', () => {
     assert.equal(verified.status, 200);
     assert.equal(verified.body.verified, true);
     assert.equal(verified.body.record.amountEtb, 1800);
+
+    // Also test Chapa / Telebirr payment initiation & verification flow
+    const payCfg = await request('/api/payments/config');
+    assert.equal(payCfg.status, 200);
+    assert.equal(payCfg.body.mode, 'SANDBOX');
+
+    const initPay = await request('/api/payments/chapa/initiate', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${login.body.token}` },
+      body: JSON.stringify({
+        kind: 'CONTRIBUTION',
+        parishId: 'par-trinity',
+        type: 'TITHE',
+        amountEtb: 1200,
+        paymentMethod: 'TELEBIRR',
+        phone: '0911223344',
+      }),
+    });
+    assert.equal(initPay.status, 201);
+    assert.ok(initPay.body.txRef);
+
+    const verifyPay = await request(`/api/payments/chapa/verify/${initPay.body.txRef}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${login.body.token}` },
+    });
+    assert.equal(verifyPay.status, 200);
+    assert.equal(verifyPay.body.verified, true);
+    assert.equal(verifyPay.body.record.status, 'COMPLETED');
   });
 
   it('supports charity donations and role-protected disbursement audit logging', async () => {
