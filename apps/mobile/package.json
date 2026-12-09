@@ -1,0 +1,29 @@
+{
+  "name": "@eotc/mobile",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@eotc/shared": "*",
+    "@react-native-async-storage/async-storage": "^2.1.2",
+    "expo": "~58.1.2",
+    "expo-constants": "~58.0.6",
+    "expo-status-bar": "~58.0.6",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-qrcode-svg": "^6.3.15",
+    "react-native-safe-area-context": "~5.4.0",
+    "react-native-svg": "^15.11.2"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3"
+  },
+  "private": true
+}

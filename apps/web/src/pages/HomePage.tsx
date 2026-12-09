@@ -61,9 +61,9 @@ export function HomePage() {
   );
 
   useEffect(() => {
-    api.getAnnouncements().then((r) => setAnnouncements(r.announcements)).catch(() => {});
+    api.getAnnouncements().then((r) => setAnnouncements(r.announcements)).catch(() => { });
     if (isStaff) {
-      api.getAnalyticsOverview().then(setAnalytics).catch(() => {});
+      api.getAnalyticsOverview().then(setAnalytics).catch(() => { });
     } else {
       setAnalytics(null);
     }
