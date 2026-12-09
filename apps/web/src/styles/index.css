@@ -1497,6 +1497,29 @@ td {
   color: var(--ink-900);
 }
 
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink-900) !important;
+  caret-color: var(--ink-900);
+  transition: background-color 999999s ease-in-out 0s !important;
+}
+
+[data-theme='night'] input:-webkit-autofill,
+[data-theme='night'] input:-webkit-autofill:hover,
+[data-theme='night'] input:-webkit-autofill:focus,
+[data-theme='night'] textarea:-webkit-autofill,
+[data-theme='night'] select:-webkit-autofill,
+.login-screen-night input:-webkit-autofill,
+.login-screen-night input:-webkit-autofill:hover,
+.login-screen-night input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff;
+  transition: background-color 999999s ease-in-out 0s !important;
+}
+
 .login-demo-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

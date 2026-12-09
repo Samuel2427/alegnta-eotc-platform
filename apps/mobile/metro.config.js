@@ -12,4 +12,14 @@ config.resolver.nodeModulesPaths = [
   path.resolve(monorepoRoot, 'node_modules'),
 ];
 
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (
+    moduleName === '../../App' &&
+    context.originModulePath.replace(/\\/g, '/').endsWith('/node_modules/expo/AppEntry.js')
+  ) {
+    return context.resolveRequest(context, path.resolve(projectRoot, 'App.tsx'), platform);
+  }
+  return context.resolveRequest(context, moduleName, platform);
+};
+
 module.exports = config;
