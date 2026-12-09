@@ -24,7 +24,8 @@ export function createContributionsRouter(db: DatabaseSync): Router {
                 c.type, c.amount_etb AS amountEtb, c.payment_method AS paymentMethod,
                 c.payment_reference AS paymentReference, c.receipt_code AS receiptCode,
                 c.ethiopian_date AS ethiopianDate, c.ethiopian_month_key AS ethiopianMonthKey,
-                c.vow_purpose AS vowPurpose, c.notes, c.status, c.created_at AS createdAt
+                c.vow_purpose AS vowPurpose, c.notes, c.proof_file_name AS proofFileName,
+                c.proof_data_url AS proofDataUrl, c.status, c.created_at AS createdAt
          FROM contributions c
          JOIN parishes p ON p.id = c.parish_id
          JOIN dioceses d ON d.id = p.diocese_id
@@ -79,7 +80,8 @@ export function createContributionsRouter(db: DatabaseSync): Router {
                   c.type, c.amount_etb AS amountEtb, c.payment_method AS paymentMethod,
                   c.payment_reference AS paymentReference, c.receipt_code AS receiptCode,
                   c.ethiopian_date AS ethiopianDate, c.ethiopian_month_key AS ethiopianMonthKey,
-                  c.vow_purpose AS vowPurpose, c.notes, c.status, c.created_at AS createdAt
+                  c.vow_purpose AS vowPurpose, c.notes, c.proof_file_name AS proofFileName,
+                c.proof_data_url AS proofDataUrl, c.status, c.created_at AS createdAt
            FROM contributions c
            JOIN parishes p ON p.id = c.parish_id
            JOIN dioceses d ON d.id = p.diocese_id
@@ -94,8 +96,17 @@ export function createContributionsRouter(db: DatabaseSync): Router {
   );
 
   router.post('/', requireAuth, (req: AuthenticatedRequest, res) => {
-    const { parishId, type, amountEtb, paymentMethod, vowPurpose, notes, payerPhone } =
-      req.body ?? {};
+    const {
+      parishId,
+      type,
+      amountEtb,
+      paymentMethod,
+      vowPurpose,
+      notes,
+      payerPhone,
+      proofFileName,
+      proofDataUrl,
+    } = req.body ?? {};
 
     if (!parishId || !VALID_TYPES.includes(type) || !VALID_METHODS.includes(paymentMethod)) {
       res.status(400).json({ error: 'Valid parish, contribution type, and payment method are required.' });
@@ -144,8 +155,8 @@ export function createContributionsRouter(db: DatabaseSync): Router {
     const fullNotes = payerPhone ? `${notes ? notes + ' · ' : ''}Account: ${payerPhone}` : notes ?? null;
 
     db.prepare(
-      `INSERT INTO contributions (id, user_id, donor_name, parish_id, type, amount_etb, payment_method, payment_reference, receipt_code, ethiopian_date, ethiopian_month_key, vow_purpose, notes, status, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'COMPLETED', ?)`,
+      `INSERT INTO contributions (id, user_id, donor_name, parish_id, type, amount_etb, payment_method, payment_reference, receipt_code, ethiopian_date, ethiopian_month_key, vow_purpose, notes, proof_file_name, proof_data_url, status, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'COMPLETED', ?)`,
     ).run(
       id,
       user.id,
@@ -160,6 +171,8 @@ export function createContributionsRouter(db: DatabaseSync): Router {
       ethiopianMonthKey,
       vowPurpose ? String(vowPurpose).trim() : null,
       fullNotes,
+      proofFileName ? String(proofFileName).slice(0, 200) : null,
+      proofDataUrl ? String(proofDataUrl) : null,
       createdAt,
     );
 
@@ -170,7 +183,8 @@ export function createContributionsRouter(db: DatabaseSync): Router {
                 c.type, c.amount_etb AS amountEtb, c.payment_method AS paymentMethod,
                 c.payment_reference AS paymentReference, c.receipt_code AS receiptCode,
                 c.ethiopian_date AS ethiopianDate, c.ethiopian_month_key AS ethiopianMonthKey,
-                c.vow_purpose AS vowPurpose, c.notes, c.status, c.created_at AS createdAt
+                c.vow_purpose AS vowPurpose, c.notes, c.proof_file_name AS proofFileName,
+                c.proof_data_url AS proofDataUrl, c.status, c.created_at AS createdAt
          FROM contributions c
          JOIN parishes p ON p.id = c.parish_id
          JOIN dioceses d ON d.id = p.diocese_id

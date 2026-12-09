@@ -4,9 +4,12 @@ import {
   Check,
   Copy,
   CreditCard,
+  FileImage,
   Lock,
   ShieldCheck,
   Smartphone,
+  Trash2,
+  Upload,
   X,
 } from 'lucide-react';
 import type { PaymentMethod } from '@eotc/shared';
@@ -70,6 +73,12 @@ const GATEWAY_INFO: Record<
   },
 };
 
+export interface CheckoutConfirmationPayload {
+  gatewayNote: string;
+  proofFileName?: string;
+  proofDataUrl?: string;
+}
+
 export function PaymentCheckoutModal({
   checkout,
   busy,
@@ -81,12 +90,15 @@ export function PaymentCheckoutModal({
   busy: boolean;
   error: string;
   onCancel: () => void;
-  onConfirm: (gatewayNote: string) => Promise<void>;
+  onConfirm: (payload: CheckoutConfirmationPayload) => Promise<void>;
 }) {
   const { lang } = useApp();
   const [otpOrRef, setOtpOrRef] = useState('');
   const [chapaRail, setChapaRail] = useState('telebirr');
   const [copied, setCopied] = useState(false);
+  const [proofFileName, setProofFileName] = useState('');
+  const [proofDataUrl, setProofDataUrl] = useState('');
+  const [fileError, setFileError] = useState('');
 
   if (!checkout) return null;
 
@@ -100,6 +112,24 @@ export function PaymentCheckoutModal({
     setTimeout(() => setCopied(false), 1800);
   };
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFileError('');
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 4 * 1024 * 1024) {
+      setFileError(
+        lang === 'am' ? 'የፋይሉ መጠን ከ4MB መብለጥ የለበትም።' : 'File must be smaller than 4 MB.',
+      );
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setProofFileName(file.name);
+      setProofDataUrl(typeof reader.result === 'string' ? reader.result : '');
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const detail =
@@ -108,8 +138,14 @@ export function PaymentCheckoutModal({
         : otpOrRef.trim()
           ? `Ref/OTP: ${otpOrRef.trim()}`
           : info.merchantCode;
-    await onConfirm(detail);
+    await onConfirm({
+      gatewayNote: detail,
+      proofFileName: proofFileName || undefined,
+      proofDataUrl: proofDataUrl || undefined,
+    });
     setOtpOrRef('');
+    setProofFileName('');
+    setProofDataUrl('');
   };
 
   return (
@@ -282,6 +318,107 @@ export function PaymentCheckoutModal({
               />
             </div>
           )}
+
+          {/* Payment Screenshot / Receipt Document Upload */}
+          <div className="field">
+            <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <FileImage size={14} />
+              <span>
+                {lang === 'am'
+                  ? 'የክፍያ ማረጋገጫ ስክሪንሾት / ሰነድ ያስገቡ'
+                  : 'Upload Payment Screenshot / Receipt Document'}
+              </span>
+            </label>
+
+            {!proofDataUrl ? (
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 8,
+                  padding: '12px 14px',
+                  borderRadius: 12,
+                  border: '1.5px dashed var(--green-accent)',
+                  background: 'var(--cream-50)',
+                  color: 'var(--ink-700)',
+                  cursor: 'pointer',
+                  fontSize: '0.84rem',
+                  fontWeight: 700,
+                }}
+              >
+                <Upload size={16} color="var(--green-accent)" />
+                <span>
+                  {lang === 'am'
+                    ? 'ስክሪንሾት (PNG/JPG) ወይም PDF ይምረጡ'
+                    : 'Choose Screenshot (PNG/JPG) or PDF'}
+                </span>
+                <input
+                  type="file"
+                  accept="image/*,application/pdf"
+                  onChange={handleFileChange}
+                  style={{ display: 'none' }}
+                />
+              </label>
+            ) : (
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                  padding: '8px 12px',
+                  borderRadius: 12,
+                  border: '1px solid var(--border-soft)',
+                  background: 'var(--green-100)',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                  {proofDataUrl.startsWith('data:image/') ? (
+                    <img
+                      src={proofDataUrl}
+                      alt={proofFileName}
+                      style={{ width: 42, height: 42, borderRadius: 8, objectFit: 'cover', flexShrink: 0 }}
+                    />
+                  ) : (
+                    <FileImage size={22} color="var(--green-accent)" />
+                  )}
+                  <span
+                    style={{
+                      fontSize: '0.82rem',
+                      fontWeight: 700,
+                      color: 'var(--heading-accent)',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {proofFileName}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProofFileName('');
+                    setProofDataUrl('');
+                  }}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    color: '#d32f2f',
+                    display: 'inline-flex',
+                  }}
+                  title="Remove"
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            )}
+            {fileError && (
+              <div style={{ color: '#d32f2f', fontSize: '0.78rem', marginTop: 4 }}>{fileError}</div>
+            )}
+          </div>
 
           <div
             style={{

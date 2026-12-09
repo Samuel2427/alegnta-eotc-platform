@@ -16,7 +16,7 @@ import type {
   Parish,
   PaymentMethod,
 } from '@eotc/shared';
-import { PaymentCheckoutModal, type CheckoutSummary } from '../components/PaymentCheckoutModal.tsx';
+import { PaymentCheckoutModal, type CheckoutConfirmationPayload, type CheckoutSummary } from '../components/PaymentCheckoutModal.tsx';
 import { ReceiptModal, type ReceiptData } from '../components/ReceiptModal.tsx';
 import { useApp } from '../context/AppContext.tsx';
 import { api } from '../lib/api.ts';
@@ -109,7 +109,11 @@ export function TitheOfferingPage() {
     });
   };
 
-  const handleConfirmPayment = async (gatewayNote: string) => {
+  const handleConfirmPayment = async ({
+    gatewayNote,
+    proofFileName,
+    proofDataUrl,
+  }: CheckoutConfirmationPayload) => {
     setError('');
     setSubmitting(true);
     try {
@@ -122,6 +126,8 @@ export function TitheOfferingPage() {
         payerPhone: payerPhone || undefined,
         vowPurpose: type === 'VOW' ? vowPurpose : undefined,
         notes: combinedNotes || undefined,
+        proofFileName,
+        proofDataUrl,
       });
       const c = res.contribution;
       setContributions((prev) => [c, ...prev]);
@@ -138,6 +144,8 @@ export function TitheOfferingPage() {
         paymentReference: c.paymentReference,
         ethiopianDate: c.ethiopianDate,
         notes: c.notes,
+        proofFileName: c.proofFileName,
+        proofDataUrl: c.proofDataUrl,
       });
       setVowPurpose('');
       setNotes('');
@@ -457,6 +465,8 @@ export function TitheOfferingPage() {
                               paymentReference: c.paymentReference,
                               ethiopianDate: c.ethiopianDate,
                               notes: c.notes,
+                              proofFileName: c.proofFileName,
+                              proofDataUrl: c.proofDataUrl,
                             })
                           }
                         >

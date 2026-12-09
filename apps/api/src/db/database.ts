@@ -193,4 +193,16 @@ export function initializeSchema(db: DatabaseSync): void {
     CREATE INDEX IF NOT EXISTS idx_lessons_course ON lessons(course_id);
     CREATE INDEX IF NOT EXISTS idx_enrollments_user ON enrollments(user_id);
   `);
+
+  ensureColumn(db, 'contributions', 'proof_file_name', 'TEXT');
+  ensureColumn(db, 'contributions', 'proof_data_url', 'TEXT');
+  ensureColumn(db, 'charity_donations', 'proof_file_name', 'TEXT');
+  ensureColumn(db, 'charity_donations', 'proof_data_url', 'TEXT');
+}
+
+function ensureColumn(db: DatabaseSync, table: string, column: string, definition: string): void {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>;
+  if (!cols.some((c) => c.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition};`);
+  }
 }

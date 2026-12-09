@@ -197,7 +197,8 @@ export function createCharityRouter(db: DatabaseSync): Router {
 
   router.post('/campaigns/:id/donate', requireAuth, (req: AuthenticatedRequest, res) => {
     const campaignId = String(req.params.id);
-    const { amountEtb, paymentMethod, donorName, message } = req.body ?? {};
+    const { amountEtb, paymentMethod, donorName, message, proofFileName, proofDataUrl } =
+      req.body ?? {};
     const campaign = db
       .prepare('SELECT id, title, target_amount_etb, raised_amount_etb FROM charity_campaigns WHERE id = ?')
       .get(campaignId) as
@@ -235,8 +236,8 @@ export function createCharityRouter(db: DatabaseSync): Router {
     const createdAt = nowDate.toISOString();
 
     db.prepare(
-      `INSERT INTO charity_donations (id, campaign_id, user_id, donor_name, amount_etb, payment_method, receipt_code, ethiopian_date, message, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO charity_donations (id, campaign_id, user_id, donor_name, amount_etb, payment_method, receipt_code, ethiopian_date, message, proof_file_name, proof_data_url, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).run(
       id,
       campaign.id,
@@ -247,6 +248,8 @@ export function createCharityRouter(db: DatabaseSync): Router {
       receiptCode,
       ethiopianDate,
       message ? String(message).trim() : null,
+      proofFileName ? String(proofFileName).slice(0, 200) : null,
+      proofDataUrl ? String(proofDataUrl) : null,
       createdAt,
     );
 
@@ -260,7 +263,8 @@ export function createCharityRouter(db: DatabaseSync): Router {
       .prepare(
         `SELECT id, campaign_id AS campaignId, donor_name AS donorName, amount_etb AS amountEtb,
                 payment_method AS paymentMethod, receipt_code AS receiptCode,
-                ethiopian_date AS ethiopianDate, message, created_at AS createdAt
+                ethiopian_date AS ethiopianDate, message, proof_file_name AS proofFileName,
+                proof_data_url AS proofDataUrl, created_at AS createdAt
          FROM charity_donations WHERE id = ?`,
       )
       .get(id);

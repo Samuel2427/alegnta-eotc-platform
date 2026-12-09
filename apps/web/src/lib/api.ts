@@ -119,6 +119,8 @@ export const api = {
     vowPurpose?: string;
     notes?: string;
     payerPhone?: string;
+    proofFileName?: string;
+    proofDataUrl?: string;
   }) =>
     apiFetch<{ contribution: Contribution }>('/contributions', {
       method: 'POST',
@@ -140,7 +142,14 @@ export const api = {
 
   donateToCampaign: (
     campaignId: string,
-    payload: { amountEtb: number; paymentMethod: PaymentMethod; donorName?: string; message?: string },
+    payload: {
+      amountEtb: number;
+      paymentMethod: PaymentMethod;
+      donorName?: string;
+      message?: string;
+      proofFileName?: string;
+      proofDataUrl?: string;
+    },
   ) =>
     apiFetch<{ donation: CharityDonation; campaignTitle: string; raisedAmountEtb: number }>(
       `/charity/campaigns/${encodeURIComponent(campaignId)}/donate`,

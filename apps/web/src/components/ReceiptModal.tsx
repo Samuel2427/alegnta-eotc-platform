@@ -13,6 +13,8 @@ export interface ReceiptData {
   paymentReference?: string;
   ethiopianDate: string;
   notes?: string | null;
+  proofFileName?: string | null;
+  proofDataUrl?: string | null;
 }
 
 function RealQrCode({ code }: { code: string }) {
@@ -148,6 +150,30 @@ export function ReceiptModal({
             {receipt.notes && (
               <div style={{ paddingTop: 6, borderTop: '1px solid var(--border-soft)', color: 'var(--ink-700)' }}>
                 {receipt.notes}
+              </div>
+            )}
+            {receipt.proofFileName && (
+              <div
+                style={{
+                  paddingTop: 8,
+                  borderTop: '1px solid var(--border-soft)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                }}
+              >
+                <span style={{ color: 'var(--green-accent)', fontWeight: 700, fontSize: '0.8rem' }}>
+                  ✓ {lang === 'am' ? 'የክፍያ ማረጋገጫ ሰነድ፦ ' : 'Attached Proof: '}
+                  {receipt.proofFileName}
+                </span>
+                {receipt.proofDataUrl?.startsWith('data:image/') && (
+                  <img
+                    src={receipt.proofDataUrl}
+                    alt={receipt.proofFileName}
+                    style={{ width: 52, height: 52, borderRadius: 8, objectFit: 'cover', border: '1px solid var(--border-soft)' }}
+                  />
+                )}
               </div>
             )}
           </div>

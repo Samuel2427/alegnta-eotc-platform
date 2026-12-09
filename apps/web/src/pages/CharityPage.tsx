@@ -12,7 +12,7 @@ import type {
   CharityDisbursement,
   PaymentMethod,
 } from '@eotc/shared';
-import { PaymentCheckoutModal, type CheckoutSummary } from '../components/PaymentCheckoutModal.tsx';
+import { PaymentCheckoutModal, type CheckoutConfirmationPayload, type CheckoutSummary } from '../components/PaymentCheckoutModal.tsx';
 import { ReceiptModal, type ReceiptData } from '../components/ReceiptModal.tsx';
 import { useApp } from '../context/AppContext.tsx';
 import { api } from '../lib/api.ts';
@@ -78,7 +78,11 @@ export function CharityPage() {
     });
   };
 
-  const handleConfirmCharityPayment = async (gatewayNote: string) => {
+  const handleConfirmCharityPayment = async ({
+    gatewayNote,
+    proofFileName,
+    proofDataUrl,
+  }: CheckoutConfirmationPayload) => {
     if (!selectedCampaign) return;
     setError('');
     setBusy(true);
@@ -89,6 +93,8 @@ export function CharityPage() {
         paymentMethod,
         donorName: donorName || undefined,
         message: combinedMessage || undefined,
+        proofFileName,
+        proofDataUrl,
       });
       const camTitle = lang === 'am' ? selectedCampaign.titleAm : selectedCampaign.title;
       setCheckout(null);
@@ -104,6 +110,8 @@ export function CharityPage() {
         paymentMethod: res.donation.paymentMethod,
         ethiopianDate: res.donation.ethiopianDate,
         notes: res.donation.message,
+        proofFileName: res.donation.proofFileName,
+        proofDataUrl: res.donation.proofDataUrl,
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Donation failed');

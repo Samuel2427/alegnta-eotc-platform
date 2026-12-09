@@ -78,6 +78,8 @@ export interface Contribution {
   ethiopianMonthKey: string;
   vowPurpose?: string | null;
   notes?: string | null;
+  proofFileName?: string | null;
+  proofDataUrl?: string | null;
   status: 'COMPLETED' | 'PENDING';
   createdAt: string;
 }
@@ -113,6 +115,8 @@ export interface CharityDonation {
   receiptCode: string;
   ethiopianDate: string;
   message?: string | null;
+  proofFileName?: string | null;
+  proofDataUrl?: string | null;
   createdAt: string;
 }
 
