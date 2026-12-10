@@ -408,13 +408,21 @@ export function HomePage() {
                     : 'Send your tithe, Mebea, Silet, or building contributions directly to your parish via Ethiopian digital gateways with instant QR-verified receipts.'}
                 </p>
                 <div className="chip-row" style={{ marginBottom: 18 }}>
-                  <span className="badge badge-green"><Smartphone size={12} /> telebirr *127#</span>
-                  <span className="badge badge-green"><Smartphone size={12} /> CBE Birr *847#</span>
-                  <span className="badge badge-green"><CreditCard size={12} /> Chapa</span>
-                  <span className="badge badge-gold"><Building2 size={12} /> Bank Transfer</span>
+                  <span className="badge badge-green">
+                    <Smartphone size={12} /> {lang === 'am' ? 'ቴሌብር *127#' : 'telebirr *127#'}
+                  </span>
+                  <span className="badge badge-green">
+                    <Smartphone size={12} /> {lang === 'am' ? 'ሲቢኢ ብር *847#' : 'CBE Birr *847#'}
+                  </span>
+                  <span className="badge badge-green">
+                    <CreditCard size={12} /> {lang === 'am' ? 'ቻፓ' : 'Chapa'}
+                  </span>
+                  <span className="badge badge-gold">
+                    <Building2 size={12} /> {lang === 'am' ? 'የባንክ ዝውውር' : 'Bank Transfer'}
+                  </span>
                 </div>
                 <button type="button" className="btn btn-gold" onClick={() => setPage('tithe')}>
-                  <span>{tr('giveTitheCta')}</span>
+                  <span>{lang === 'am' ? 'አሥራት ወይም መባዕ ይስጡ' : 'Give Tithe or Offering'}</span>
                   <ArrowRight size={15} />
                 </button>
               </div>
@@ -454,7 +462,7 @@ export function HomePage() {
                   <div><CheckCircle2 size={14} color="var(--green-accent)" style={{ verticalAlign: 'middle', marginRight: 6 }} />{lang === 'am' ? 'ወላጅ አልባ ሕጻናት እና የገጠር አጥቢያ እርዳታ' : 'Orphan Family Aid & Rural Parish Relief'}</div>
                 </div>
                 <button type="button" className="btn btn-green" onClick={() => setPage('charity')}>
-                  <span>{tr('exploreCharityCta')}</span>
+                  <span>{lang === 'am' ? 'በጎ አድራጎትን ይደግፉ' : 'Support Charity'}</span>
                   <ArrowRight size={15} />
                 </button>
               </div>
@@ -484,7 +492,7 @@ export function HomePage() {
                   <span className="badge badge-gold"><Award size={12} /> {lang === 'am' ? 'የQR ምስክር ወረቀት' : 'QR Certificates'}</span>
                 </div>
                 <button type="button" className="btn btn-green" onClick={() => setPage('sundaySchool')}>
-                  <span>{tr('openCoursesCta')}</span>
+                  <span>{lang === 'am' ? 'ሰንበት ት/ቤት ይግቡ' : 'Enter Sunday School'}</span>
                   <ArrowRight size={15} />
                 </button>
               </div>
