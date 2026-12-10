@@ -233,7 +233,7 @@ export function AuthModal() {
               ? 'በአንድ ጠቅታ የሙከራ መለያዎችን ይሞክሩ (Password123!)'
               : 'Quick Role Demo Sign-In (Password123!)'}
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          <div className="grid-2-responsive">
             {DEMO_ACCOUNTS.map((acc) => (
               <button
                 key={acc.email}

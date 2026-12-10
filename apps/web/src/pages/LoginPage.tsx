@@ -346,7 +346,7 @@ export function LoginPage() {
                       required
                     />
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                  <div className="grid-2-responsive">
                     <div className="field">
                       <label>{lang === 'am' ? 'ሀገረ ስብከት' : 'Diocese'}</label>
                       <select

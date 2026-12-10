@@ -53,13 +53,18 @@ function MobileShell() {
 
       {/* Top App Bar */}
       <View style={[styles.header, { backgroundColor: palette.card, borderBottomColor: palette.border }]}>
-        <Pressable onPress={() => navigate('home')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Pressable
+          onPress={() => navigate('home')}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, minWidth: 0 }}
+        >
           <AlegntaLogo size={34} variant={theme === 'night' ? 'dark' : 'light'} />
-          <View>
-            <Text style={{ fontSize: 18, fontWeight: '800', color: palette.heading }}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text numberOfLines={1} style={{ fontSize: 18, fontWeight: '800', color: palette.heading }}>
               {tr('brandName')}
             </Text>
-            <Text style={{ fontSize: 11, color: palette.textMuted }}>{tr('brandTagline')}</Text>
+            <Text numberOfLines={1} style={{ fontSize: 11, color: palette.textMuted }}>
+              {tr('brandTagline')}
+            </Text>
           </View>
         </Pressable>
 

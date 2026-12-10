@@ -427,7 +427,7 @@ export function SundaySchoolPage() {
                   required
                 />
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <div className="grid-2-responsive">
                 <div className="field">
                   <label>{lang === 'am' ? 'ቆይታ (ደቂቃ)' : 'Duration (Minutes)'}</label>
                   <input
@@ -508,7 +508,7 @@ export function SundaySchoolPage() {
               <span>{lang === 'am' ? 'አዲስ ኮርስ ፍጠር (በዕድሜና በደረጃ)' : 'Create New Age-Targeted Course'}</span>
             </h2>
             <form onSubmit={handleCreateCourse} className="form-grid">
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <div className="grid-2-responsive">
                 <div className="field">
                   <label>{lang === 'am' ? 'ዘርፍ' : 'Track'}</label>
                   <select
@@ -538,7 +538,7 @@ export function SundaySchoolPage() {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <div className="grid-2-responsive">
                 <div className="field">
                   <label>{lang === 'am' ? 'ዝቅተኛ ዕድሜ' : 'Min Age'}</label>
                   <input

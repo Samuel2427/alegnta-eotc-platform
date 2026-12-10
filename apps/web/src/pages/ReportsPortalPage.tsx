@@ -253,7 +253,7 @@ export function ReportsPortalPage({ initialTab = 'reports' }: { initialTab?: 're
           </h2>
           <select
             className="select"
-            style={{ width: 'auto', minWidth: 230 }}
+            style={{ width: 'auto', minWidth: 0, maxWidth: '100%' }}
             value={selectedDiocese}
             onChange={(e) => setSelectedDiocese(e.target.value)}
           >

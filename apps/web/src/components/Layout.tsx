@@ -164,9 +164,24 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </div>
 
-        {/* Mobile Secondary Quick Nav */}
+        {/* Mobile Primary Nav Strip (shown <= 1080px where desktop .nav-links is hidden) */}
+        <nav className="container mobile-nav-strip" aria-label="Mobile Navigation">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`nav-pill ${page === item.id ? 'active' : ''}`}
+              onClick={() => setPage(item.id)}
+            >
+              {item.icon}
+              <span>{tr(item.labelKey)}</span>
+            </button>
+          ))}
+        </nav>
+
+        {/* Ethiopian Date & Parish Strip */}
         <div
-          className="container"
+          className="container topbar-meta-strip"
           style={{
             display: 'flex',
             gap: 6,
