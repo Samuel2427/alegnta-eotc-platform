@@ -316,20 +316,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <div className="footer-dev-avatar" aria-hidden="true">
                     <Code2 size={17} />
                   </div>
-                  <div>
-                    <div style={{ fontWeight: 800, color: '#ffffff', fontSize: '0.9rem', lineHeight: 1.2 }}>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontWeight: 800, color: '#ffffff', fontSize: '0.92rem', lineHeight: 1.2 }}>
                       Samuel
                     </div>
-                    <div style={{ fontSize: '0.74rem', color: '#fce29c', fontWeight: 600 }}>
+                    <div style={{ fontSize: '0.75rem', color: '#fce29c', fontWeight: 600 }}>
                       @Samuel2427
                     </div>
                   </div>
                 </div>
 
-                <div style={{ fontSize: '0.79rem', color: 'rgba(255,255,255,0.85)', lineHeight: 1.5 }}>
+                <div style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.86)', lineHeight: 1.45 }}>
                   {lang === 'am'
-                    ? 'የአለኝታ ዌብ እና ሞባይል ዲጂታል መድረክ ሙሉ ገንቢ'
-                    : 'Full-Stack Web & Mobile Platform Developer'}
+                    ? 'የዌብ እና ሞባይል መተግበሪያ ገንቢ'
+                    : 'Full-Stack Web & Mobile Developer'}
                 </div>
 
                 <div className="footer-dev-tags">
@@ -346,7 +346,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   className="footer-dev-link"
                 >
                   <ExternalLink size={13} />
-                  <span>{lang === 'am' ? 'GitHub ፕሮፋይል ይመልከቱ' : 'View GitHub Repository'}</span>
+                  <span>{lang === 'am' ? 'GitHub ላይ ይመልከቱ' : 'View on GitHub'}</span>
                 </a>
               </div>
             </div>

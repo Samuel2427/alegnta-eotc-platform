@@ -1060,7 +1060,8 @@ td {
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 1.35fr 0.85fr 1fr 1fr;
+  grid-template-columns: 1.28fr 0.78fr 1fr 1.08fr;
+  align-items: start;
   gap: 28px;
   padding-bottom: 24px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
@@ -1189,10 +1190,17 @@ td {
   color: rgba(255, 255, 255, 0.82);
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1080px) {
+  .footer-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+}
+
+@media (max-width: 640px) {
   .footer-grid {
     grid-template-columns: 1fr;
-    gap: 24px;
+    gap: 22px;
   }
 }
 
