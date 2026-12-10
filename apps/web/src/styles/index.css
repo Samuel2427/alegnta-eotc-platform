@@ -1538,18 +1538,40 @@ td {
     font-size: 2rem;
   }
   .feature-cards-row {
-    margin-top: -28px;
-    gap: 12px;
+    margin-top: -24px;
+    gap: 10px;
   }
   .services-grid {
     grid-template-columns: repeat(2, 1fr);
   }
   .feature-card {
-    grid-template-columns: 1fr;
+    grid-template-columns: 88px 1fr;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 16px;
   }
   .feature-card-img {
-    width: 100%;
-    height: 160px;
+    width: 88px;
+    height: 88px;
+    border-radius: 12px;
+  }
+  .feature-icon-badge {
+    width: 26px;
+    height: 26px;
+    margin-bottom: 4px;
+  }
+  .feature-card h3 {
+    font-size: 0.94rem;
+    margin-bottom: 2px;
+  }
+  .feature-card p {
+    font-size: 0.76rem;
+    margin-bottom: 6px;
+    line-height: 1.35;
+  }
+  .feature-card .btn-sm {
+    padding: 5px 11px;
+    font-size: 0.74rem;
   }
   .bento-card {
     padding: 16px;
