@@ -1988,13 +1988,40 @@ select:-webkit-autofill {
 
 @media (max-width: 1024px) {
   .feast-calendar-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
   }
 }
 
 @media (max-width: 600px) {
   .feast-calendar-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+  }
+  .feast-day-cell {
+    padding: 6px 5px;
+    border-radius: 9px;
+    gap: 2px;
+    min-width: 0;
+  }
+  .feast-day-num {
+    font-size: 0.78rem;
+  }
+  .feast-day-name {
+    font-size: 0.6rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .feast-today-dot,
+  .feast-negs-pill {
+    font-size: 0.52rem;
+    padding: 1px 4px;
+  }
+  .negs-alert-banner {
+    padding: 10px 12px;
+    gap: 8px;
   }
 }
 
