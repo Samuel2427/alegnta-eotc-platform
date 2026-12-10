@@ -165,6 +165,12 @@ export const mobileApi = {
       correctCount: number;
       totalQuestions: number;
       passed: boolean;
+      questionResults: Array<{
+        questionId: string;
+        selectedIndex: number | null;
+        correctIndex: number;
+        isCorrect: boolean;
+      }>;
       enrollment: Enrollment;
     }>(`/sunday-school/courses/${encodeURIComponent(courseId)}/quiz`, {
       method: 'POST',

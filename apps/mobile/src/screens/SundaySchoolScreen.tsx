@@ -15,6 +15,9 @@ export function SundaySchoolScreen() {
   } | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [quizMsg, setQuizMsg] = useState('');
+  const [questionResults, setQuestionResults] = useState<
+    Array<{ questionId: string; selectedIndex: number | null; correctIndex: number; isCorrect: boolean }>
+  >([]);
 
   const loadCourses = () => {
     mobileApi.getCourses().then((r) => setCourses(r.courses)).catch(() => {});
@@ -26,6 +29,7 @@ export function SundaySchoolScreen() {
 
   const openCourse = async (id: string) => {
     setQuizMsg('');
+    setQuestionResults([]);
     setAnswers({});
     const res = await mobileApi.getCourseDetail(id);
     setDetail(res);
@@ -40,6 +44,7 @@ export function SundaySchoolScreen() {
   const handleSubmitQuiz = async () => {
     if (!detail) return;
     const res = await mobileApi.submitQuiz(detail.course.id, answers);
+    setQuestionResults(res.questionResults || []);
     setQuizMsg(
       `${res.correctCount}/${res.totalQuestions} (${res.scorePercent}%) — ${
         res.passed
@@ -130,13 +135,35 @@ export function SundaySchoolScreen() {
             ) : null}
             {detail.quiz.map((q, idx) => {
               const opts = lang === 'am' && q.optionsAm?.length ? q.optionsAm : q.options;
+              const qFeedback = questionResults.find((r) => r.questionId === q.id);
               return (
                 <View key={q.id} style={{ marginBottom: 12 }}>
-                  <Text style={{ color: palette.text, fontWeight: '700', marginBottom: 6 }}>
-                    {idx + 1}. {lang === 'am' ? q.questionAm : q.question}
-                  </Text>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, gap: 8 }}>
+                    <Text style={{ color: palette.text, fontWeight: '700', flex: 1 }}>
+                      {idx + 1}. {lang === 'am' ? q.questionAm : q.question}
+                    </Text>
+                    {qFeedback && (
+                      <Text
+                        style={{
+                          fontSize: 11.5,
+                          fontWeight: '800',
+                          color: qFeedback.isCorrect ? palette.badgeGreenText : '#D32F2F',
+                        }}
+                      >
+                        {qFeedback.isCorrect
+                          ? lang === 'am'
+                            ? '✓ ትክክል'
+                            : '✓ Correct'
+                          : lang === 'am'
+                            ? '✗ ተሳስተዋል'
+                            : '✗ Wrong'}
+                      </Text>
+                    )}
+                  </View>
                   {opts.map((opt, optIdx) => {
                     const selected = answers[q.id] === optIdx;
+                    const isWrongChosen = qFeedback && !qFeedback.isCorrect && qFeedback.selectedIndex === optIdx;
+                    const isCorrectOpt = qFeedback && qFeedback.correctIndex === optIdx;
                     return (
                       <Pressable
                         key={optIdx}
@@ -144,13 +171,31 @@ export function SundaySchoolScreen() {
                         style={[
                           styles.optRow,
                           {
-                            backgroundColor: selected ? palette.badgeGreenBg : palette.softSurface,
-                            borderColor: selected ? palette.greenBtn : palette.border,
+                            backgroundColor: isWrongChosen
+                              ? 'rgba(211, 47, 47, 0.16)'
+                              : isCorrectOpt || selected
+                                ? palette.badgeGreenBg
+                                : palette.softSurface,
+                            borderColor: isWrongChosen
+                              ? '#D32F2F'
+                              : isCorrectOpt || selected
+                                ? palette.greenBtn
+                                : palette.border,
                           },
                         ]}
                       >
-                        <Text style={{ color: selected ? palette.badgeGreenText : palette.text, fontSize: 13 }}>
+                        <Text
+                          style={{
+                            color: isWrongChosen
+                              ? '#D32F2F'
+                              : isCorrectOpt || selected
+                                ? palette.badgeGreenText
+                                : palette.text,
+                            fontSize: 13,
+                          }}
+                        >
                           {opt}
+                          {isCorrectOpt ? (lang === 'am' ? ' (ትክክለኛ መልስ)' : ' (Correct)') : ''}
                         </Text>
                       </Pressable>
                     );

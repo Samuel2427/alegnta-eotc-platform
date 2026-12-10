@@ -260,11 +260,18 @@ export function createSundaySchoolRouter(db: DatabaseSync): Router {
     }
 
     let correctCount = 0;
-    for (const q of questions) {
-      if (Number((answers as Record<string, unknown>)[q.id]) === q.correct_index) {
-        correctCount += 1;
-      }
-    }
+    const questionResults = questions.map((q) => {
+      const raw = (answers as Record<string, unknown>)[q.id];
+      const selectedIndex = raw !== undefined && raw !== null ? Number(raw) : null;
+      const isCorrect = selectedIndex === q.correct_index;
+      if (isCorrect) correctCount += 1;
+      return {
+        questionId: q.id,
+        selectedIndex,
+        correctIndex: q.correct_index,
+        isCorrect,
+      };
+    });
 
     const scorePercent = Math.round((correctCount / questions.length) * 100);
     const passed = scorePercent >= 60;
@@ -304,6 +311,7 @@ export function createSundaySchoolRouter(db: DatabaseSync): Router {
       correctCount,
       totalQuestions: questions.length,
       passed,
+      questionResults,
       enrollment: mapEnrollment(updated),
     });
   });

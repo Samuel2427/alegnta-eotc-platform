@@ -56,6 +56,12 @@ export function SundaySchoolPage() {
     correctCount: number;
     totalQuestions: number;
     passed: boolean;
+    questionResults: Array<{
+      questionId: string;
+      selectedIndex: number | null;
+      correctIndex: number;
+      isCorrect: boolean;
+    }>;
   } | null>(null);
 
   // Attendance & Tabs
@@ -875,6 +881,7 @@ export function SundaySchoolPage() {
 
                   {courseDetail.quiz.map((q, idx) => {
                     const opts = lang === 'am' && q.optionsAm?.length ? q.optionsAm : q.options;
+                    const qFeedback = quizResult?.questionResults?.find((r) => r.questionId === q.id);
                     return (
                       <div
                         key={q.id}
@@ -882,37 +889,85 @@ export function SundaySchoolPage() {
                           padding: 14,
                           borderRadius: 12,
                           background: 'var(--cream-50)',
-                          border: '1px solid var(--border-soft)',
+                          border: qFeedback
+                            ? qFeedback.isCorrect
+                              ? '2px solid #1ea364'
+                              : '2px solid #d32f2f'
+                            : '1px solid var(--border-soft)',
                         }}
                       >
-                        <div style={{ fontWeight: 700, marginBottom: 10, fontSize: '0.92rem' }}>
-                          {idx + 1}. {lang === 'am' ? q.questionAm : q.question}
-                        </div>
-                        <div style={{ display: 'grid', gap: 6 }}>
-                          {opts.map((opt, optIdx) => (
-                            <label
-                              key={optIdx}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 10 }}>
+                          <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>
+                            {idx + 1}. {lang === 'am' ? q.questionAm : q.question}
+                          </div>
+                          {qFeedback && (
+                            <span
+                              className="badge"
                               style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: 8,
-                                cursor: 'pointer',
-                                fontSize: '0.86rem',
-                                padding: '6px 8px',
-                                borderRadius: 8,
-                                background: answers[q.id] === optIdx ? 'var(--green-100)' : 'transparent',
+                                flexShrink: 0,
+                                background: qFeedback.isCorrect ? 'var(--green-100)' : '#fdecec',
+                                color: qFeedback.isCorrect ? 'var(--green-accent)' : '#b71c1c',
                               }}
                             >
-                              <input
-                                type="radio"
-                                name={q.id}
-                                checked={answers[q.id] === optIdx}
-                                onChange={() => setAnswers((prev) => ({ ...prev, [q.id]: optIdx }))}
-                                required
-                              />
-                              <span>{opt}</span>
-                            </label>
-                          ))}
+                              {qFeedback.isCorrect
+                                ? lang === 'am'
+                                  ? '✓ ትክክል'
+                                  : '✓ Correct'
+                                : lang === 'am'
+                                  ? '✗ ተሳስተዋል'
+                                  : '✗ Incorrect'}
+                            </span>
+                          )}
+                        </div>
+                        <div style={{ display: 'grid', gap: 6 }}>
+                          {opts.map((opt, optIdx) => {
+                            const isSelected = answers[q.id] === optIdx;
+                            const isCorrectOpt = qFeedback && qFeedback.correctIndex === optIdx;
+                            const isWrongChosen = qFeedback && !qFeedback.isCorrect && qFeedback.selectedIndex === optIdx;
+                            return (
+                              <label
+                                key={optIdx}
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'space-between',
+                                  gap: 8,
+                                  cursor: 'pointer',
+                                  fontSize: '0.86rem',
+                                  padding: '7px 10px',
+                                  borderRadius: 8,
+                                  border: isWrongChosen
+                                    ? '1px solid #d32f2f'
+                                    : isCorrectOpt
+                                      ? '1px solid #1ea364'
+                                      : '1px solid transparent',
+                                  background: isWrongChosen
+                                    ? 'rgba(211, 47, 47, 0.14)'
+                                    : isCorrectOpt
+                                      ? 'var(--green-100)'
+                                      : isSelected
+                                        ? 'var(--green-100)'
+                                        : 'transparent',
+                                }}
+                              >
+                                <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                  <input
+                                    type="radio"
+                                    name={q.id}
+                                    checked={isSelected}
+                                    onChange={() => setAnswers((prev) => ({ ...prev, [q.id]: optIdx }))}
+                                    required
+                                  />
+                                  <span>{opt}</span>
+                                </span>
+                                {isCorrectOpt && (
+                                  <strong style={{ fontSize: '0.74rem', color: 'var(--green-accent)' }}>
+                                    {lang === 'am' ? 'ትክክለኛ መልስ' : 'Correct Answer'}
+                                  </strong>
+                                )}
+                              </label>
+                            );
+                          })}
                         </div>
                       </div>
                     );

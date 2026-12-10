@@ -238,6 +238,8 @@ describe('Alegnta EOTC National Platform API', () => {
     assert.equal(quiz.status, 200);
     assert.equal(quiz.body.passed, true);
     assert.equal(quiz.body.scorePercent, 100);
+    assert.ok(Array.isArray(quiz.body.questionResults));
+    assert.equal(quiz.body.questionResults[0].isCorrect, true);
     assert.ok(quiz.body.enrollment.certificateCode);
 
     const results = await request('/api/sunday-school/my-results', {
