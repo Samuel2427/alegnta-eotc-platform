@@ -374,82 +374,82 @@ export function HomePage() {
         {/* Monthly EOTC Church Feasts Calendar */}
         <ChurchFeastsCalendar />
 
-        {/* Open Editorial Showcase Sections (using free space cleanly) */}
+        {/* Open Editorial Showcase Sections (compact & breathable) */}
         <div className="home-editorial-stack">
           {/* 1. Tithe & Offering Showcase */}
           <section className="home-editorial-section">
-            <div className="two-col" style={{ alignItems: 'center', gap: 32 }}>
+            <div className="two-col" style={{ alignItems: 'center', gap: 20 }}>
               <div>
-                <span className="badge badge-gold" style={{ marginBottom: 10 }}>
+                <span className="badge badge-gold" style={{ marginBottom: 6 }}>
                   {lang === 'am' ? '01 · አሥራትና መባዕ' : '01 · Tithe & Offerings'}
                 </span>
-                <h2 style={{ margin: '0 0 10px', color: 'var(--heading-accent)', fontSize: '1.45rem' }}>
+                <h2 className="home-showcase-title">
                   {lang === 'am'
                     ? 'ወርሃዊ አሥራትዎን፣ መባዕዎንና ስለትዎን በቀላሉ ያቅርቡ'
                     : 'Fulfill Your Monthly Tithe (Asrat), Offerings & Vows'}
                 </h2>
-                <p style={{ margin: '0 0 16px', color: 'var(--ink-500)', lineHeight: 1.7 }}>
+                <p className="home-showcase-desc">
                   {lang === 'am'
                     ? 'በቴሌብር፣ ሲቢኢ ብር፣ ቻፓ እና በቀጥታ የባንክ ዝውውር ለአጥቢያ ቤተ ክርስቲያንዎ ይክፈሉ — ወዲያውኑ በQR ኮድ የሚረጋገጥ ዲጂታል ደረሰኝ ያገኛሉ።'
                     : 'Send your tithe, Mebea, Silet, or building contributions directly to your parish via Ethiopian digital gateways with instant QR-verified receipts.'}
                 </p>
-                <div className="chip-row" style={{ marginBottom: 18 }}>
+                <div className="chip-row" style={{ marginBottom: 10 }}>
                   <span className="badge badge-green">
-                    <Smartphone size={12} /> {lang === 'am' ? 'ቴሌብር *127#' : 'telebirr *127#'}
+                    <Smartphone size={11} /> {lang === 'am' ? 'ቴሌብር *127#' : 'telebirr *127#'}
                   </span>
                   <span className="badge badge-green">
-                    <Smartphone size={12} /> {lang === 'am' ? 'ሲቢኢ ብር *847#' : 'CBE Birr *847#'}
+                    <Smartphone size={11} /> {lang === 'am' ? 'ሲቢኢ ብር *847#' : 'CBE Birr *847#'}
                   </span>
                   <span className="badge badge-green">
-                    <CreditCard size={12} /> {lang === 'am' ? 'ቻፓ' : 'Chapa'}
+                    <CreditCard size={11} /> {lang === 'am' ? 'ቻፓ' : 'Chapa'}
                   </span>
                   <span className="badge badge-gold">
-                    <Building2 size={12} /> {lang === 'am' ? 'የባንክ ዝውውር' : 'Bank Transfer'}
+                    <Building2 size={11} /> {lang === 'am' ? 'የባንክ ዝውውር' : 'Bank Transfer'}
                   </span>
                 </div>
-                <button type="button" className="btn btn-gold" onClick={() => setPage('tithe')}>
+                <button type="button" className="btn btn-gold btn-sm" onClick={() => setPage('tithe')}>
                   <span>{lang === 'am' ? 'አሥራት ወይም መባዕ ይስጡ' : 'Give Tithe or Offering'}</span>
-                  <ArrowRight size={15} />
+                  <ArrowRight size={14} />
                 </button>
               </div>
               <img
                 src="/images/golden-cross.jpg"
                 alt="Tithe and Offering"
-                style={{ width: '100%', height: 250, objectFit: 'cover', borderRadius: 16 }}
+                className="home-showcase-img"
               />
             </div>
           </section>
 
           {/* 2. Church Charity Support Showcase */}
           <section className="home-editorial-section">
-            <div className="two-col" style={{ alignItems: 'center', gap: 32 }}>
+            <div className="two-col" style={{ alignItems: 'center', gap: 20 }}>
               <img
                 src="/images/charity-aid.jpg"
                 alt="Church Charity Support"
-                style={{ width: '100%', height: 250, objectFit: 'cover', borderRadius: 16 }}
+                className="home-showcase-img"
               />
               <div>
-                <span className="badge badge-gold" style={{ marginBottom: 10 }}>
+                <span className="badge badge-gold" style={{ marginBottom: 6 }}>
                   {lang === 'am' ? '02 · የበጎ አድራጎት ድጋፍ' : '02 · Church Charity Support'}
                 </span>
-                <h2 style={{ margin: '0 0 10px', color: 'var(--heading-accent)', fontSize: '1.45rem' }}>
+                <h2 className="home-showcase-title">
                   {lang === 'am'
                     ? 'ለአብነት ተማሪዎች፣ ለአረጋውያን ካህናት እና ለተቸገሩ ቤተሰቦች አለኝታ ይሁኑ'
                     : 'Support Abinet Scholars, Retired Clergy & Vulnerable Families'}
                 </h2>
-                <p style={{ margin: '0 0 16px', color: 'var(--ink-500)', lineHeight: 1.7 }}>
+                <p className="home-showcase-desc">
                   {lang === 'am'
                     ? 'በየአህጉረ ስብከቱና በየአጥቢያው የተረጋገጡ የበጎ አድራጎት መርሐ ግብሮችን በመምረጥ ቀጥታ ድጋፍ ያድርጉ።'
                     : 'Contribute directly to verified diocesan and parish charity drives for Abinet schools, elder clergy stipends, orphans, and rural relief.'}
                 </p>
-                <div style={{ display: 'grid', gap: 6, marginBottom: 18, fontSize: '0.86rem', color: 'var(--ink-700)' }}>
-                  <div><CheckCircle2 size={14} color="var(--green-accent)" style={{ verticalAlign: 'middle', marginRight: 6 }} />{lang === 'am' ? 'የአብነት ትምህርት ቤት ተማሪዎች ምግብና መጻሕፍት' : 'Abinet Traditional Scholars Meals & Books'}</div>
-                  <div><CheckCircle2 size={14} color="var(--green-accent)" style={{ verticalAlign: 'middle', marginRight: 6 }} />{lang === 'am' ? 'የአረጋውያን ካህናት ወርሃዊ ድጋፍ' : 'Retired Clergy & Elders Monthly Care'}</div>
-                  <div><CheckCircle2 size={14} color="var(--green-accent)" style={{ verticalAlign: 'middle', marginRight: 6 }} />{lang === 'am' ? 'ወላጅ አልባ ሕጻናት እና የገጠር አጥቢያ እርዳታ' : 'Orphan Family Aid & Rural Parish Relief'}</div>
+                <div style={{ display: 'grid', gap: 4, marginBottom: 10, fontSize: '0.8rem', color: 'var(--ink-700)' }}>
+                  <div><CheckCircle2 size={13} color="var(--green-accent)" style={{ verticalAlign: 'middle', marginRight: 6 }} />{lang === 'am' ? 'የአብነት ትምህርት ቤት ተማሪዎች ምግብና መጻሕፍት' : 'Abinet Traditional Scholars Meals & Books'}</div>
+                  <div><CheckCircle2 size={13} color="var(--green-accent)" style={{ verticalAlign: 'middle', marginRight: 6 }} />{lang === 'am' ? 'የአረጋውያን ካህናት ወርሃዊ ድጋፍ' : 'Retired Clergy & Elders Monthly Care'}</div>
+                  <div><CheckCircle2 size={13} color="var(--green-accent)" style={{ verticalAlign: 'middle', marginRight: 6 }} />{lang === 'am' ? 'ወላጅ አልባ ሕጻናት እና የገጠር አጥቢያ እርዳታ' : 'Orphan Family Aid & Rural Parish Relief'}</div>
                 </div>
-                <button type="button" className="btn btn-green" onClick={() => setPage('charity')}>
+                <button type="button" className="btn btn-green btn-sm" onClick={() => setPage('charity')}>
                   <span>{lang === 'am' ? 'በጎ አድራጎትን ይደግፉ' : 'Support Charity'}</span>
-                  <ArrowRight size={15} />
+                  <ArrowRight size={14} />
                 </button>
               </div>
             </div>
@@ -457,35 +457,35 @@ export function HomePage() {
 
           {/* 3. Sunday School Education & Certificates Showcase */}
           <section className="home-editorial-section">
-            <div className="two-col" style={{ alignItems: 'center', gap: 32 }}>
+            <div className="two-col" style={{ alignItems: 'center', gap: 20 }}>
               <div>
-                <span className="badge badge-gold" style={{ marginBottom: 10 }}>
+                <span className="badge badge-gold" style={{ marginBottom: 6 }}>
                   {lang === 'am' ? '03 · ሰንበት ትምህርት ቤት' : '03 · Sunday School Education'}
                 </span>
-                <h2 style={{ margin: '0 0 10px', color: 'var(--heading-accent)', fontSize: '1.45rem' }}>
+                <h2 className="home-showcase-title">
                   {lang === 'am'
                     ? 'በዕድሜና በዕውቀት ደረጃ የተመደበ ኦርቶዶክሳዊ ትምህርት'
                     : 'Age-Tailored Orthodox Courses, Quizzes & Certificates'}
                 </h2>
-                <p style={{ margin: '0 0 16px', color: 'var(--ink-500)', lineHeight: 1.7 }}>
+                <p className="home-showcase-desc">
                   {lang === 'am'
                     ? 'ዕድሜዎንና የዕውቀት ደረጃዎን በማስገባት መሠረተ ሃይማኖትን፣ የቅዱስ ያሬድ ዜማን፣ የቤተ ክርስቲያን ታሪክንና ግዕዝን ይማሩ፤ ፈተና ሲያልፉ በQR ኮድ የተረጋገጠ የምስክር ወረቀት ያውርዱ።'
                     : 'Enter your age and knowledge level to access tailored lessons in Dogma, St. Yared Zema, Church History, and Ge’ez — and earn QR-verified certificates.'}
                 </p>
-                <div className="chip-row" style={{ marginBottom: 18 }}>
-                  <span className="badge badge-green"><BookOpen size={12} /> {lang === 'am' ? 'መሠረተ ሃይማኖት' : 'Dogma'}</span>
-                  <span className="badge badge-green"><GraduationCap size={12} /> {lang === 'am' ? 'ዜማ እና መዝሙር' : 'Mezmur'}</span>
-                  <span className="badge badge-gold"><Award size={12} /> {lang === 'am' ? 'የQR ምስክር ወረቀት' : 'QR Certificates'}</span>
+                <div className="chip-row" style={{ marginBottom: 10 }}>
+                  <span className="badge badge-green"><BookOpen size={11} /> {lang === 'am' ? 'መሠረተ ሃይማኖት' : 'Dogma'}</span>
+                  <span className="badge badge-green"><GraduationCap size={11} /> {lang === 'am' ? 'ዜማ እና መዝሙር' : 'Mezmur'}</span>
+                  <span className="badge badge-gold"><Award size={11} /> {lang === 'am' ? 'የQR ምስክር ወረቀት' : 'QR Certificates'}</span>
                 </div>
-                <button type="button" className="btn btn-green" onClick={() => setPage('sundaySchool')}>
+                <button type="button" className="btn btn-green btn-sm" onClick={() => setPage('sundaySchool')}>
                   <span>{lang === 'am' ? 'ሰንበት ት/ቤት ይግቡ' : 'Enter Sunday School'}</span>
-                  <ArrowRight size={15} />
+                  <ArrowRight size={14} />
                 </button>
               </div>
               <img
                 src="/images/sunday-school.jpg"
                 alt="Sunday School Education"
-                style={{ width: '100%', height: 250, objectFit: 'cover', borderRadius: 16 }}
+                className="home-showcase-img"
               />
             </div>
           </section>
@@ -494,39 +494,39 @@ export function HomePage() {
           <section
             className="card"
             style={{
-              padding: 26,
+              padding: 18,
               background: 'linear-gradient(125deg, #0a4629 0%, #0e5b37 65%, #147044 100%)',
               color: '#ffffff',
               borderColor: '#d49b27',
             }}
           >
-            <div className="two-col" style={{ alignItems: 'center' }}>
+            <div className="two-col" style={{ alignItems: 'center', gap: 18 }}>
               <div>
-                <span className="badge badge-gold" style={{ marginBottom: 10 }}>
-                  <ShieldCheck size={12} /> {lang === 'am' ? '04 · ስለ እኛ እና ያግኙን' : '04 · About & Support'}
+                <span className="badge badge-gold" style={{ marginBottom: 6 }}>
+                  <ShieldCheck size={11} /> {lang === 'am' ? '04 · ስለ እኛ እና ያግኙን' : '04 · About & Support'}
                 </span>
-                <h2 style={{ margin: '0 0 10px', color: '#ffffff', fontSize: '1.45rem' }}>
+                <h2 style={{ margin: '0 0 6px', color: '#ffffff', fontSize: '1.12rem' }}>
                   {lang === 'am'
                     ? 'ስለ አለኝታ ራዕይ ይወቁ ወይም የድጋፍ ማዕከላችንን ያግኙ'
                     : 'Learn More About Alegnta or Reach Our Support Desk'}
                 </h2>
-                <p style={{ margin: '0 0 16px', color: 'rgba(255,255,255,0.88)', lineHeight: 1.7 }}>
+                <p style={{ margin: '0 0 12px', color: 'rgba(255,255,255,0.88)', fontSize: '0.84rem', lineHeight: 1.55 }}>
                   {lang === 'am'
                     ? 'የቤተ ክርስቲያናችንን ታሪካዊ ፎቶዎችና ቪዲዮዎች ይመልከቱ፣ አስተዳደራዊ መዋቅሩን ይረዱ ወይም ለማንኛውም ጥያቄ የአራት ኪሎ ድጋፍ ቢሯችንን ያግኙ።'
                     : 'Explore our church heritage gallery and videos, review our governance structure, or message our Arat Kilo Patriarchate support desk.'}
                 </p>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-                  <button type="button" className="btn btn-gold" onClick={() => setPage('about')}>
-                    <Info size={15} />
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  <button type="button" className="btn btn-gold btn-sm" onClick={() => setPage('about')}>
+                    <Info size={14} />
                     <span>{tr('navAbout')}</span>
                   </button>
                   <button
                     type="button"
-                    className="btn btn-outline"
+                    className="btn btn-outline btn-sm"
                     style={{ background: 'rgba(255,255,255,0.12)', color: '#ffffff', borderColor: 'rgba(255,255,255,0.35)' }}
                     onClick={() => setPage('contact')}
                   >
-                    <Phone size={15} />
+                    <Phone size={14} />
                     <span>{tr('navContact')}</span>
                   </button>
                 </div>
@@ -536,23 +536,23 @@ export function HomePage() {
                 style={{
                   background: 'rgba(6, 32, 19, 0.55)',
                   border: '1px solid rgba(229, 179, 66, 0.45)',
-                  borderRadius: 16,
-                  padding: 18,
+                  borderRadius: 14,
+                  padding: '12px 14px',
                   display: 'grid',
-                  gap: 10,
-                  fontSize: '0.88rem',
+                  gap: 6,
+                  fontSize: '0.82rem',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <MapPin size={16} color="#fce29c" />
+                  <MapPin size={14} color="#fce29c" />
                   <span>{lang === 'am' ? 'አራት ኪሎ፣ ጠቅላይ ቤተ ክህነት ግቢ፣ አዲስ አበባ' : 'Arat Kilo, EOTC Patriarchate, Addis Ababa'}</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Phone size={16} color="#fce29c" />
+                  <Phone size={14} color="#fce29c" />
                   <span>+251 11 123 4567 / +251 911 200 001</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Mail size={16} color="#fce29c" />
+                  <Mail size={14} color="#fce29c" />
                   <span>support@alegnta.org</span>
                 </div>
               </div>

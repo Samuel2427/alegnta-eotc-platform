@@ -59,13 +59,13 @@ export function LoginPage() {
     setBusy(true);
     try {
       if (mode === 'login') {
-        const res = await api.login(email, password);
+        const res = await api.login(email.trim().toLowerCase(), password);
         loginSuccess(res.token, res.user);
       } else {
         const res = await api.register({
-          fullName,
-          email,
-          phone,
+          fullName: fullName.trim(),
+          email: email.trim().toLowerCase(),
+          phone: phone.trim(),
           password,
           parishId,
           preferredLanguage: lang,
@@ -73,7 +73,16 @@ export function LoginPage() {
         loginSuccess(res.token, res.user);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Authentication failed');
+      const msg = err instanceof Error ? err.message : 'Authentication failed';
+      if (msg.toLowerCase().includes('invalid')) {
+        setError(
+          lang === 'am'
+            ? 'ኢሜይል ወይም የይለፍ ቃል ትክክል አይደለም። (ለሙከራ መለያ: member@alegnta.org / Password123!)'
+            : 'Invalid email or password. (Demo member: member@alegnta.org / Password123!)',
+        );
+      } else {
+        setError(msg);
+      }
     } finally {
       setBusy(false);
     }
@@ -384,6 +393,8 @@ export function LoginPage() {
                   <Mail size={16} className="login-field-icon" />
                   <input
                     type="email"
+                    autoCapitalize="none"
+                    autoCorrect="off"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder={lang === 'am' ? 'ኢሜይልዎን ያስገቡ' : 'Enter your email'}
@@ -445,6 +456,34 @@ export function LoginPage() {
                 </span>
                 <ArrowRight size={16} />
               </button>
+
+              {mode === 'login' && (
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  style={{ width: '100%' }}
+                  disabled={busy}
+                  onClick={async () => {
+                    setError('');
+                    setBusy(true);
+                    try {
+                      const res = await api.login('member@alegnta.org', 'Password123!');
+                      loginSuccess(res.token, res.user);
+                    } catch (err) {
+                      setError(err instanceof Error ? err.message : 'Demo login failed');
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  <ShieldCheck size={14} />
+                  <span>
+                    {lang === 'am'
+                      ? 'በሙከራ አባል መለያ ይግቡ (member@alegnta.org)'
+                      : 'Quick Demo Member Sign-In'}
+                  </span>
+                </button>
+              )}
             </form>
           </div>
         </div>
