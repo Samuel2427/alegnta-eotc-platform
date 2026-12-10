@@ -3,6 +3,8 @@ import {
   BarChart3,
   BookOpen,
   Calendar,
+  Code2,
+  ExternalLink,
   Globe,
   HeartHandshake,
   Home,
@@ -302,6 +304,36 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <Search size={14} />
                 <span>{tr('verifyReceipt')}</span>
               </button>
+            </div>
+
+            {/* Developer Information */}
+            <div>
+              <h4 className="footer-heading">
+                {lang === 'am' ? 'የገንቢ መረጃ' : 'Developer Info'}
+              </h4>
+              <div className="footer-dev-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, color: '#ffffff' }}>
+                  <Code2 size={16} color="#fce29c" />
+                  <span>Samuel (Samuel2427)</span>
+                </div>
+                <div style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.82)', lineHeight: 1.5 }}>
+                  {lang === 'am'
+                    ? 'የአለኝታ ዌብ እና ሞባይል ዲጂታል መድረክ ገንቢ'
+                    : 'Full-Stack Web & Mobile Platform Developer'}
+                </div>
+                <div style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.72)' }}>
+                  React · Expo · Node.js · Chapa API
+                </div>
+                <a
+                  href="https://github.com/Samuel2427/alegnta-eotc-platform"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="footer-dev-link"
+                >
+                  <ExternalLink size={13} />
+                  <span>github.com/Samuel2427</span>
+                </a>
+              </div>
             </div>
           </div>
 
