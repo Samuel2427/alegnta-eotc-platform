@@ -23,6 +23,7 @@ import type {
   QuizQuestion,
   StudentResult,
 } from '@eotc/shared';
+import { CertificateModal, type CertificateData } from '../components/CertificateModal.tsx';
 import { useApp } from '../context/AppContext.tsx';
 import { api } from '../lib/api.ts';
 
@@ -67,6 +68,7 @@ export function SundaySchoolPage() {
   // Attendance & Tabs
   const [attendance, setAttendance] = useState<AttendanceRecord[]>([]);
   const [tab, setTab] = useState<'courses' | 'results' | 'attendance' | 'upload'>('courses');
+  const [activeCertificate, setActiveCertificate] = useState<CertificateData | null>(null);
   const [error, setError] = useState('');
 
   // Admin / Teacher Upload States
@@ -662,7 +664,27 @@ export function SundaySchoolPage() {
                         )}
                       </td>
                       <td style={{ fontFamily: 'monospace', fontWeight: 700 }}>
-                        {r.certificateCode || '—'}
+                        {r.certificateCode ? (
+                          <button
+                            type="button"
+                            className="btn btn-gold btn-sm"
+                            onClick={() =>
+                              setActiveCertificate({
+                                certificateCode: r.certificateCode!,
+                                studentName: user?.fullName || 'Student',
+                                courseTitle: r.courseTitle,
+                                courseTitleAm: r.courseTitleAm,
+                                quizScore: r.quizScore,
+                                completedAt: r.completedAt,
+                              })
+                            }
+                          >
+                            <Award size={14} />
+                            <span>{lang === 'am' ? 'ክፈት / አውርድ' : 'Open / Download'}</span>
+                          </button>
+                        ) : (
+                          '—'
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -769,21 +791,39 @@ export function SundaySchoolPage() {
                     <div
                       style={{
                         marginTop: 10,
-                        padding: '8px 10px',
+                        padding: '10px 12px',
                         borderRadius: 10,
                         background: 'var(--green-100)',
                         color: 'var(--heading-accent)',
                         fontSize: '0.82rem',
                         fontWeight: 700,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 6,
+                        display: 'grid',
+                        gap: 8,
                       }}
                     >
-                      <Award size={16} />
-                      <span>
-                        {tr('certificateEarned')}: {courseDetail.enrollment.certificateCode}
-                      </span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <Award size={16} />
+                        <span>
+                          {tr('certificateEarned')}: {courseDetail.enrollment.certificateCode}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-gold btn-sm"
+                        onClick={() =>
+                          setActiveCertificate({
+                            certificateCode: courseDetail.enrollment!.certificateCode!,
+                            studentName: user?.fullName || 'Student',
+                            courseTitle: courseDetail.course.title,
+                            courseTitleAm: courseDetail.course.titleAm,
+                            quizScore: courseDetail.enrollment!.quizScore ?? null,
+                            completedAt: courseDetail.enrollment!.completedAt ?? null,
+                          })
+                        }
+                      >
+                        <Award size={14} />
+                        <span>{lang === 'am' ? 'የምስክር ወረቀት ክፈት / አውርድ' : 'Open / Download Certificate'}</span>
+                      </button>
                     </div>
                   )}
                 </div>
@@ -1229,6 +1269,10 @@ export function SundaySchoolPage() {
           </div>
         </div>
       )}
+      <CertificateModal
+        certificate={activeCertificate}
+        onClose={() => setActiveCertificate(null)}
+      />
     </div>
   );
 }

@@ -242,6 +242,13 @@ describe('Alegnta EOTC National Platform API', () => {
     assert.equal(quiz.body.questionResults[0].isCorrect, true);
     assert.ok(quiz.body.enrollment.certificateCode);
 
+    const certVerify = await request(
+      `/api/sunday-school/certificates/verify/${quiz.body.enrollment.certificateCode}`,
+    );
+    assert.equal(certVerify.status, 200);
+    assert.equal(certVerify.body.verified, true);
+    assert.equal(certVerify.body.certificate.courseTitle, 'Introduction to St. Yared Zema & Sunday Hymns');
+
     const results = await request('/api/sunday-school/my-results', {
       headers: { Authorization: `Bearer ${token}` },
     });

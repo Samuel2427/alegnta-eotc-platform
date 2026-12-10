@@ -240,6 +240,25 @@ export const api = {
   getMySundaySchoolResults: () =>
     apiFetch<{ results: StudentResult[] }>('/sunday-school/my-results'),
 
+  verifyCertificate: (certificateCode: string) =>
+    apiFetch<{
+      verified: boolean;
+      issuedBy: string;
+      certificate: {
+        certificateCode: string;
+        quizScore: number;
+        completedAt: string | null;
+        studentName: string;
+        studentNameAm?: string | null;
+        courseTitle: string;
+        courseTitleAm: string;
+        track: string;
+        level: string;
+        instructorName: string;
+        parishName?: string | null;
+      };
+    }>(`/sunday-school/certificates/verify/${encodeURIComponent(certificateCode)}`),
+
   createSundaySchoolCourse: (payload: {
     track: string;
     level: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';

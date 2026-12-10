@@ -440,6 +440,39 @@ export function createSundaySchoolRouter(db: DatabaseSync): Router {
     res.json({ results });
   });
 
+  router.get('/certificates/verify/:certificateCode', (req, res) => {
+    const code = String(req.params.certificateCode).trim().toUpperCase();
+    const cert = db
+      .prepare(
+        `SELECT e.certificate_code AS certificateCode, e.quiz_score AS quizScore,
+                e.completed_at AS completedAt, e.enrolled_at AS enrolledAt,
+                u.full_name AS studentName, u.full_name_am AS studentNameAm,
+                c.title AS courseTitle, c.title_am AS courseTitleAm,
+                c.track, c.level, c.instructor_name AS instructorName,
+                p.name AS parishName, p.name_am AS parishNameAm
+         FROM enrollments e
+         JOIN users u ON u.id = e.user_id
+         JOIN courses c ON c.id = e.course_id
+         LEFT JOIN parishes p ON p.id = u.parish_id
+         WHERE UPPER(e.certificate_code) = ?`,
+      )
+      .get(code);
+
+    if (!cert) {
+      res.status(404).json({
+        verified: false,
+        error: 'No official system-issued Sunday School certificate matches this code.',
+      });
+      return;
+    }
+
+    res.json({
+      verified: true,
+      issuedBy: 'Alegnta EOTC National Sunday School System',
+      certificate: cert,
+    });
+  });
+
   router.post(
     '/courses',
     requireAuth,

@@ -11,11 +11,33 @@ export function VerifyReceiptModal() {
     kind: string;
     record: Record<string, unknown>;
   } | null>(null);
+  const [certResult, setCertResult] = useState<{
+    verified: boolean;
+    issuedBy: string;
+    certificate: {
+      certificateCode: string;
+      quizScore: number;
+      studentName: string;
+      courseTitle: string;
+      courseTitleAm: string;
+    };
+  } | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const verifyCert = params.get('verify-cert');
+    if (verifyCert) {
+      const cleaned = verifyCert.trim();
+      setCode(cleaned);
+      setVerifyModalOpen(true);
+      api
+        .verifyCertificate(cleaned)
+        .then(setCertResult)
+        .catch((err) => setError(err instanceof Error ? err.message : 'Certificate not found'));
+      return;
+    }
     const verifyParam = params.get('verify');
     if (verifyParam) {
       const cleaned = verifyParam.trim();
@@ -34,12 +56,19 @@ export function VerifyReceiptModal() {
     e.preventDefault();
     setError('');
     setResult(null);
+    setCertResult(null);
     setLoading(true);
+    const trimmed = code.trim().toUpperCase();
     try {
-      const res = await api.verifyReceipt(code.trim());
-      setResult(res);
+      if (trimmed.startsWith('STB-')) {
+        const res = await api.verifyCertificate(trimmed);
+        setCertResult(res);
+      } else {
+        const res = await api.verifyReceipt(trimmed);
+        setResult(res);
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Receipt not found');
+      setError(err instanceof Error ? err.message : 'Record not found');
     } finally {
       setLoading(false);
     }
@@ -101,6 +130,38 @@ export function VerifyReceiptModal() {
               <div>
                 {lang === 'am' ? 'ቀን፦ ' : 'Date: '}
                 <strong>{String(result.record.ethiopianDate)}</strong>
+              </div>
+            </div>
+          </div>
+        )}
+        {certResult && (
+          <div className="alert-success">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+              <CheckCircle2 size={18} />
+              <strong>
+                {lang === 'am'
+                  ? 'ኦሪጅናል በሲስተሙ የተሰጠ የምስክር ወረቀት መሆኑ ተረጋግጧል!'
+                  : 'Verified Original System-Issued Certificate'}
+              </strong>
+            </div>
+            <div style={{ fontSize: '0.84rem', display: 'grid', gap: 4 }}>
+              <div>
+                {lang === 'am' ? 'ኮድ፦ ' : 'Code: '}
+                <strong>{certResult.certificate.certificateCode}</strong>
+              </div>
+              <div>
+                {lang === 'am' ? 'ተማሪ፦ ' : 'Student: '}
+                <strong>{certResult.certificate.studentName}</strong>
+              </div>
+              <div>
+                {lang === 'am' ? 'ትምህርት፦ ' : 'Course: '}
+                <strong>
+                  {lang === 'am' ? certResult.certificate.courseTitleAm : certResult.certificate.courseTitle}
+                </strong>
+              </div>
+              <div>
+                {lang === 'am' ? 'ውጤት፦ ' : 'Score: '}
+                <strong>{certResult.certificate.quizScore}%</strong>
               </div>
             </div>
           </div>
