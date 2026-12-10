@@ -312,18 +312,33 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 {lang === 'am' ? 'የገንቢ መረጃ' : 'Developer Info'}
               </h4>
               <div className="footer-dev-card">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, color: '#ffffff' }}>
-                  <Code2 size={16} color="#fce29c" />
-                  <span>Samuel (Samuel2427)</span>
+                <div className="footer-dev-header">
+                  <div className="footer-dev-avatar" aria-hidden="true">
+                    <Code2 size={17} />
+                  </div>
+                  <div>
+                    <div style={{ fontWeight: 800, color: '#ffffff', fontSize: '0.9rem', lineHeight: 1.2 }}>
+                      Samuel
+                    </div>
+                    <div style={{ fontSize: '0.74rem', color: '#fce29c', fontWeight: 600 }}>
+                      @Samuel2427
+                    </div>
+                  </div>
                 </div>
-                <div style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.82)', lineHeight: 1.5 }}>
+
+                <div style={{ fontSize: '0.79rem', color: 'rgba(255,255,255,0.85)', lineHeight: 1.5 }}>
                   {lang === 'am'
-                    ? 'የአለኝታ ዌብ እና ሞባይል ዲጂታል መድረክ ገንቢ'
+                    ? 'የአለኝታ ዌብ እና ሞባይል ዲጂታል መድረክ ሙሉ ገንቢ'
                     : 'Full-Stack Web & Mobile Platform Developer'}
                 </div>
-                <div style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.72)' }}>
-                  React · Expo · Node.js · Chapa API
+
+                <div className="footer-dev-tags">
+                  <span className="footer-dev-tag">React</span>
+                  <span className="footer-dev-tag">Expo</span>
+                  <span className="footer-dev-tag">Node.js</span>
+                  <span className="footer-dev-tag">Chapa</span>
                 </div>
+
                 <a
                   href="https://github.com/Samuel2427/alegnta-eotc-platform"
                   target="_blank"
@@ -331,7 +346,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   className="footer-dev-link"
                 >
                   <ExternalLink size={13} />
-                  <span>github.com/Samuel2427</span>
+                  <span>{lang === 'am' ? 'GitHub ፕሮፋይል ይመልከቱ' : 'View GitHub Repository'}</span>
                 </a>
               </div>
             </div>
