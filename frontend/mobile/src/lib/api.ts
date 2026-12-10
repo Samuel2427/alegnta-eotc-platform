@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
+import { Platform } from 'react-native';
 import type {
   Announcement,
   AttendanceRecord,
@@ -24,9 +25,14 @@ export function resolveApiBaseUrl(): string {
   const hostUri = Constants.expoConfig?.hostUri;
   if (hostUri) {
     const host = hostUri.split(':')[0];
-    if (host) return `http://${host}:4000/api`;
+    if (host) {
+      if (Platform.OS === 'android' && (host === 'localhost' || host === '127.0.0.1')) {
+        return 'http://10.0.2.2:4000/api';
+      }
+      return `http://${host}:4000/api`;
+    }
   }
-  return 'http://localhost:4000/api';
+  return Platform.OS === 'android' ? 'http://10.0.2.2:4000/api' : 'http://localhost:4000/api';
 }
 
 export async function getStoredToken(): Promise<string | null> {
