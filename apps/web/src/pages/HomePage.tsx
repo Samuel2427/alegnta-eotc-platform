@@ -26,6 +26,7 @@ import {
   Users,
 } from 'lucide-react';
 import { formatEthiopianDate, type Announcement, type PlatformAnalytics } from '@eotc/shared';
+import { ChurchFeastsCalendar } from '../components/ChurchFeastsCalendar.tsx';
 import { useApp } from '../context/AppContext.tsx';
 import { api } from '../lib/api.ts';
 
@@ -387,6 +388,9 @@ export function HomePage() {
             </div>
           </aside>
         </div>
+
+        {/* Monthly EOTC Church Feasts Calendar */}
+        <ChurchFeastsCalendar />
 
         {/* Scrollable Home Showcase Sections (while keeping every standalone page) */}
         <div style={{ display: 'grid', gap: 28, marginBottom: 48 }}>
