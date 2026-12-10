@@ -732,6 +732,84 @@ textarea {
   gap: 5px;
 }
 
+.news-carousel {
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.news-slide-card {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+  background: var(--cream-50);
+  animation: newsFadeIn 0.35s ease;
+}
+
+@keyframes newsFadeIn {
+  from {
+    opacity: 0.35;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.news-slide-img {
+  width: 100%;
+  height: 128px;
+  object-fit: cover;
+  display: block;
+}
+
+.news-slide-body {
+  padding: 12px 14px;
+}
+
+.news-carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.news-nav-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--border-soft);
+  background: var(--cream-50);
+  color: var(--heading-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.news-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.news-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: var(--border-soft);
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.news-dot.active {
+  width: 20px;
+  background: #d49b27;
+}
+
 /* Quick Services 4x2 Grid */
 .services-grid {
   padding: 16px;

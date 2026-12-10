@@ -58,6 +58,7 @@ export function HomePage() {
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [analytics, setAnalytics] = useState<PlatformAnalytics | null>(null);
   const [slideIndex, setSlideIndex] = useState(0);
+  const [newsIndex, setNewsIndex] = useState(0);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -65,6 +66,14 @@ export function HomePage() {
     }, 5500);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (announcements.length <= 1) return;
+    const timer = setInterval(() => {
+      setNewsIndex((prev) => (prev + 1) % announcements.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [announcements.length]);
 
   const isStaff = Boolean(
     user && ['NATIONAL_ADMIN', 'DIOCESE_ADMIN', 'PARISH_ADMIN', 'TEACHER'].includes(user.role),
@@ -304,19 +313,60 @@ export function HomePage() {
                 </button>
               )}
             </div>
-            <div className="news-list">
-              {announcements.map((item) => (
-                <div key={item.id} className="news-item">
-                  <img src={item.imageUrl} alt={item.title} className="news-thumb" />
-                  <div>
-                    <h4 className="news-title">{lang === 'am' ? item.titleAm : item.title}</h4>
-                    <div className="news-date">
-                      <Calendar size={12} />
-                      <span>{item.ethiopianDate}</span>
+            <div className="news-carousel">
+              {announcements.length > 0 && (() => {
+                const activeNews = announcements[newsIndex % announcements.length];
+                return (
+                  <>
+                    <div key={activeNews.id} className="news-slide-card">
+                      <img src={activeNews.imageUrl} alt={activeNews.title} className="news-slide-img" />
+                      <div className="news-slide-body">
+                        <div className="news-date" style={{ marginBottom: 6 }}>
+                          <Calendar size={12} />
+                          <span>{activeNews.ethiopianDate}</span>
+                        </div>
+                        <h4 className="news-title" style={{ fontSize: '0.95rem', lineHeight: 1.4 }}>
+                          {lang === 'am' ? activeNews.titleAm : activeNews.title}
+                        </h4>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              ))}
+
+                    {announcements.length > 1 && (
+                      <div className="news-carousel-controls">
+                        <button
+                          type="button"
+                          className="news-nav-btn"
+                          onClick={() =>
+                            setNewsIndex((prev) => (prev - 1 + announcements.length) % announcements.length)
+                          }
+                          aria-label="Previous announcement"
+                        >
+                          <ChevronLeft size={15} />
+                        </button>
+                        <div className="news-dots">
+                          {announcements.map((a, idx) => (
+                            <button
+                              key={a.id}
+                              type="button"
+                              className={`news-dot ${idx === newsIndex % announcements.length ? 'active' : ''}`}
+                              onClick={() => setNewsIndex(idx)}
+                              aria-label={`Announcement ${idx + 1}`}
+                            />
+                          ))}
+                        </div>
+                        <button
+                          type="button"
+                          className="news-nav-btn"
+                          onClick={() => setNewsIndex((prev) => (prev + 1) % announcements.length)}
+                          aria-label="Next announcement"
+                        >
+                          <ChevronRight size={15} />
+                        </button>
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
             </div>
           </section>
 

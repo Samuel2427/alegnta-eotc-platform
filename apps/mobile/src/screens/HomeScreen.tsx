@@ -30,6 +30,7 @@ const SLIDES = [
 export function HomeScreen() {
   const { lang, tr, palette, navigate } = useMobileApp();
   const [slideIdx, setSlideIdx] = useState(0);
+  const [newsIdx, setNewsIdx] = useState(0);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
 
   useEffect(() => {
@@ -40,6 +41,12 @@ export function HomeScreen() {
     const id = setInterval(() => setSlideIdx((prev) => (prev + 1) % SLIDES.length), 5000);
     return () => clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    if (announcements.length <= 1) return;
+    const id = setInterval(() => setNewsIdx((prev) => (prev + 1) % announcements.length), 4500);
+    return () => clearInterval(id);
+  }, [announcements.length]);
 
   const currentSlide = SLIDES[slideIdx];
 
@@ -142,21 +149,56 @@ export function HomeScreen() {
           </Pressable>
         ))}
 
-        {/* News & Announcements */}
+        {/* Auto-Sliding News & Announcements */}
         <View style={[styles.newsPanel, { backgroundColor: palette.card, borderColor: palette.border }]}>
           <View style={styles.newsHeader}>
             <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 15 }}>{tr('newsTitle')}</Text>
           </View>
-          <View style={{ padding: 14, gap: 12 }}>
-            {announcements.map((item) => (
-              <View key={item.id} style={[styles.newsItem, { borderBottomColor: palette.border }]}>
-                <Text style={{ fontSize: 13.5, fontWeight: '700', color: palette.heading, marginBottom: 3 }}>
-                  {lang === 'am' ? item.titleAm : item.title}
-                </Text>
-                <Text style={{ fontSize: 12, color: palette.textMuted }}>{item.ethiopianDate}</Text>
+          {announcements.length > 0 && (() => {
+            const activeNews = announcements[newsIdx % announcements.length];
+            return (
+              <View style={{ padding: 14, gap: 10 }}>
+                <View style={{ paddingVertical: 4 }}>
+                  <Text style={{ fontSize: 14, fontWeight: '800', color: palette.heading, marginBottom: 4 }}>
+                    {lang === 'am' ? activeNews.titleAm : activeNews.title}
+                  </Text>
+                  <Text style={{ fontSize: 12, color: palette.textMuted }}>{activeNews.ethiopianDate}</Text>
+                </View>
+                {announcements.length > 1 && (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <Pressable
+                      onPress={() =>
+                        setNewsIdx((prev) => (prev - 1 + announcements.length) % announcements.length)
+                      }
+                      style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: palette.softSurface }}
+                    >
+                      <Text style={{ color: palette.heading, fontWeight: '800' }}>‹</Text>
+                    </Pressable>
+                    <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+                      {announcements.map((a, idx) => (
+                        <Pressable
+                          key={a.id}
+                          onPress={() => setNewsIdx(idx)}
+                          style={{
+                            width: idx === newsIdx % announcements.length ? 18 : 7,
+                            height: 7,
+                            borderRadius: 999,
+                            backgroundColor: idx === newsIdx % announcements.length ? '#D49B27' : palette.border,
+                          }}
+                        />
+                      ))}
+                    </View>
+                    <Pressable
+                      onPress={() => setNewsIdx((prev) => (prev + 1) % announcements.length)}
+                      style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: palette.softSurface }}
+                    >
+                      <Text style={{ color: palette.heading, fontWeight: '800' }}>›</Text>
+                    </Pressable>
+                  </View>
+                )}
               </View>
-            ))}
-          </View>
+            );
+          })()}
         </View>
       </View>
     </ScrollView>
