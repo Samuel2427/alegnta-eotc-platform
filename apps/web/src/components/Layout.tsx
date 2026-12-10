@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   BarChart3,
   BookOpen,
@@ -13,12 +13,14 @@ import {
   Mail,
   MapPin,
   Moon,
+  MoreVertical,
   Phone,
   Plus,
   Search,
   Sparkles,
   Sun,
   User as UserIcon,
+  X,
 } from 'lucide-react';
 import { formatEthiopianDate } from '@eotc/shared';
 import { useApp, type PageRoute } from '../context/AppContext.tsx';
@@ -40,6 +42,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     setAuthModalOpen,
     setVerifyModalOpen,
   } = useApp();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const isStaff = Boolean(
     user && ['NATIONAL_ADMIN', 'DIOCESE_ADMIN', 'PARISH_ADMIN', 'TEACHER'].includes(user.role),
@@ -161,23 +164,41 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 </button>
               </>
             )}
+
+            <button
+              type="button"
+              className="icon-circle-btn mobile-menu-btn"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-label={lang === 'am' ? 'ማውጫ ክፈት' : 'Open navigation menu'}
+              title={lang === 'am' ? 'ማውጫ' : 'Menu'}
+            >
+              {mobileMenuOpen ? <X size={17} /> : <MoreVertical size={17} />}
+            </button>
           </div>
         </div>
 
-        {/* Mobile Primary Nav Strip (shown <= 1080px where desktop .nav-links is hidden) */}
-        <nav className="container mobile-nav-strip" aria-label="Mobile Navigation">
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`nav-pill ${page === item.id ? 'active' : ''}`}
-              onClick={() => setPage(item.id)}
-            >
-              {item.icon}
-              <span>{tr(item.labelKey)}</span>
-            </button>
-          ))}
-        </nav>
+        {/* Mobile 3-Dot Navigation Dropdown (shown <= 1080px when opened) */}
+        {mobileMenuOpen && (
+          <nav className="container mobile-nav-dropdown" aria-label="Mobile Navigation">
+            <div className="mobile-nav-panel">
+              {navItems.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`mobile-nav-item ${page === item.id ? 'active' : ''}`}
+                  onClick={() => {
+                    setPage(item.id);
+                    setMobileMenuOpen(false);
+                  }}
+                >
+                  {item.icon}
+                  <span>{tr(item.labelKey)}</span>
+                </button>
+              ))}
+            </div>
+          </nav>
+        )}
 
         {/* Ethiopian Date & Parish Strip */}
         <div
