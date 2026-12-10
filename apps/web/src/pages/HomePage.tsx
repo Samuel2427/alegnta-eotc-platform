@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   Award,
-  BarChart3,
   BookOpen,
   Building2,
   Calendar,
@@ -10,10 +9,8 @@ import {
   ChevronLeft,
   ChevronRight,
   CreditCard,
-  FileText,
   GraduationCap,
   HandHeart,
-  Headphones,
   HeartHandshake,
   Info,
   Mail,
@@ -23,7 +20,6 @@ import {
   Play,
   ShieldCheck,
   Smartphone,
-  Users,
 } from 'lucide-react';
 import { formatEthiopianDate, type Announcement, type PlatformAnalytics } from '@eotc/shared';
 import { ChurchFeastsCalendar } from '../components/ChurchFeastsCalendar.tsx';
@@ -54,7 +50,7 @@ const HERO_SLIDES = [
 ];
 
 export function HomePage() {
-  const { user, lang, tr, setPage, setVerifyModalOpen } = useApp();
+  const { user, lang, tr, setPage } = useApp();
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [analytics, setAnalytics] = useState<PlatformAnalytics | null>(null);
   const [slideIndex, setSlideIndex] = useState(0);
@@ -87,54 +83,6 @@ export function HomePage() {
       setAnalytics(null);
     }
   }, [isStaff]);
-
-  const memberServices = [
-    {
-      label: tr('svcTithe'),
-      icon: <HandHeart size={24} color="var(--green-accent)" />,
-      action: () => setPage('tithe'),
-    },
-    {
-      label: tr('svcCharity'),
-      icon: <HeartHandshake size={24} color="#d49b27" />,
-      action: () => setPage('charity'),
-    },
-    {
-      label: tr('svcSunday'),
-      icon: <GraduationCap size={24} color="#3b82f6" />,
-      action: () => setPage('sundaySchool'),
-    },
-    {
-      label: tr('svcKnowledge'),
-      icon: <BookOpen size={24} color="#60a5fa" />,
-      action: () => setPage('sundaySchool'),
-    },
-    {
-      label: tr('svcSupport'),
-      icon: <Headphones size={24} color="var(--green-accent)" />,
-      action: () => setVerifyModalOpen(true),
-    },
-  ];
-
-  const staffExtraServices = [
-    {
-      label: tr('svcReports'),
-      icon: <FileText size={24} color="var(--green-accent)" />,
-      action: () => setPage('reports'),
-    },
-    {
-      label: tr('svcParishes'),
-      icon: <Building2 size={24} color="var(--green-accent)" />,
-      action: () => setPage('portal'),
-    },
-    {
-      label: tr('svcMembers'),
-      icon: <Users size={24} color="var(--green-accent)" />,
-      action: () => setPage('portal'),
-    },
-  ];
-
-  const quickServices = isStaff ? [...memberServices, ...staffExtraServices] : memberServices;
 
   return (
     <div>
@@ -370,23 +318,7 @@ export function HomePage() {
             </div>
           </section>
 
-          {/* Column 2: Quick Services 4x2 Grid */}
-          <section className="panel-card">
-            <div className="panel-soft-header">
-              <BarChart3 size={18} color="#0e5b37" />
-              <span>{tr('quickServicesTitle')}</span>
-            </div>
-            <div className="services-grid">
-              {quickServices.map((svc) => (
-                <button key={svc.label} type="button" className="service-tile" onClick={svc.action}>
-                  {svc.icon}
-                  <span>{svc.label}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-
-          {/* Column 3: Blessing Quote & Directory Card */}
+          {/* Column 2: Blessing Quote & Directory Card */}
           <aside className="blessing-card">
             <img src="/images/golden-cross.jpg" alt="Golden Cross & Candle" className="blessing-bg" />
             <div className="blessing-content">
@@ -442,11 +374,11 @@ export function HomePage() {
         {/* Monthly EOTC Church Feasts Calendar */}
         <ChurchFeastsCalendar />
 
-        {/* Scrollable Home Showcase Sections (while keeping every standalone page) */}
-        <div style={{ display: 'grid', gap: 28, marginBottom: 48 }}>
+        {/* Open Editorial Showcase Sections (using free space cleanly) */}
+        <div className="home-editorial-stack">
           {/* 1. Tithe & Offering Showcase */}
-          <section className="card" style={{ padding: 26 }}>
-            <div className="two-col" style={{ alignItems: 'center' }}>
+          <section className="home-editorial-section">
+            <div className="two-col" style={{ alignItems: 'center', gap: 32 }}>
               <div>
                 <span className="badge badge-gold" style={{ marginBottom: 10 }}>
                   {lang === 'am' ? '01 · አሥራትና መባዕ' : '01 · Tithe & Offerings'}
@@ -489,8 +421,8 @@ export function HomePage() {
           </section>
 
           {/* 2. Church Charity Support Showcase */}
-          <section className="card" style={{ padding: 26 }}>
-            <div className="two-col" style={{ alignItems: 'center' }}>
+          <section className="home-editorial-section">
+            <div className="two-col" style={{ alignItems: 'center', gap: 32 }}>
               <img
                 src="/images/charity-aid.jpg"
                 alt="Church Charity Support"
@@ -524,8 +456,8 @@ export function HomePage() {
           </section>
 
           {/* 3. Sunday School Education & Certificates Showcase */}
-          <section className="card" style={{ padding: 26 }}>
-            <div className="two-col" style={{ alignItems: 'center' }}>
+          <section className="home-editorial-section">
+            <div className="two-col" style={{ alignItems: 'center', gap: 32 }}>
               <div>
                 <span className="badge badge-gold" style={{ marginBottom: 10 }}>
                   {lang === 'am' ? '03 · ሰንበት ትምህርት ቤት' : '03 · Sunday School Education'}
