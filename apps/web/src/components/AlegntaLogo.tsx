@@ -7,13 +7,14 @@ interface AlegntaLogoProps {
 
 /**
  * Integrated Alegnta × EOTC Crest:
- * Combines the traditional Ethiopian Orthodox Tewahedo Church seal
- * (Lalibela cross, olive branches, liturgical tri-color ribbon)
- * with the modern Alegnta emerald sanctuary shield & open-gospel arc.
+ * Features a bold, high-contrast Ethiopian Orthodox Tewahedo Cross (Meskel)
+ * centered inside the Alegnta emerald sanctuary shield, framed by the
+ * traditional EOTC olive wreath and Ethiopian tri-color liturgical ribbon.
  */
 export function AlegntaLogo({ size = 44, variant = 'light' }: AlegntaLogoProps) {
   const uid = useId().replace(/:/g, '');
   const goldId = `alegnta-gold-${uid}`;
+  const crossGoldId = `alegnta-cross-gold-${uid}`;
   const emeraldId = `alegnta-emerald-${uid}`;
   const creamId = `alegnta-cream-${uid}`;
 
@@ -35,10 +36,15 @@ export function AlegntaLogo({ size = 44, variant = 'light' }: AlegntaLogoProps) 
           <stop offset="50%" stopColor="#e5b342" />
           <stop offset="100%" stopColor="#b98114" />
         </linearGradient>
+        <linearGradient id={crossGoldId} x1="24" y1="16" x2="56" y2="52" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#fff6cc" />
+          <stop offset="45%" stopColor="#f5c953" />
+          <stop offset="100%" stopColor="#d49b27" />
+        </linearGradient>
         <linearGradient id={emeraldId} x1="20" y1="12" x2="60" y2="68" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#147a49" />
-          <stop offset="55%" stopColor="#0c5231" />
-          <stop offset="100%" stopColor="#07311d" />
+          <stop offset="55%" stopColor="#0b4a2c" />
+          <stop offset="100%" stopColor="#062817" />
         </linearGradient>
         <radialGradient id={creamId} cx="50%" cy="42%" r="55%">
           <stop offset="0%" stopColor="#ffffff" />
@@ -60,14 +66,14 @@ export function AlegntaLogo({ size = 44, variant = 'light' }: AlegntaLogoProps) 
 
       {/* Traditional EOTC Olive Branches */}
       <path
-        d="M17 50 C13 42, 13 31, 19 23 M17 44 L13 41 M15.5 37 L12 34 M16.5 30 L14 27"
+        d="M16.5 50 C12.5 42, 12.5 31, 18.5 23 M16.5 44 L12.5 41 M15 37 L11.5 34 M16 30 L13.5 27"
         stroke={wreathColor}
         strokeWidth="1.6"
         strokeLinecap="round"
         opacity="0.82"
       />
       <path
-        d="M63 50 C67 42, 67 31, 61 23 M63 44 L67 41 M64.5 37 L68 34 M63.5 30 L66 27"
+        d="M63.5 50 C67.5 42, 67.5 31, 61.5 23 M63.5 44 L67.5 41 M65 37 L68.5 34 M64 30 L66.5 27"
         stroke={wreathColor}
         strokeWidth="1.6"
         strokeLinecap="round"
@@ -75,53 +81,50 @@ export function AlegntaLogo({ size = 44, variant = 'light' }: AlegntaLogoProps) 
       />
 
       {/* Ethiopian Liturgical Tri-Color Ribbon Arc */}
-      <path
-        d="M17 58 A30 30 0 0 0 63 58"
-        stroke="#0e5b37"
-        strokeWidth="2.3"
-        strokeLinecap="round"
-      />
-      <path
-        d="M20 60.5 A29 29 0 0 0 60 60.5"
-        stroke="#e5b342"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M24 62.7 A28 28 0 0 0 56 62.7"
-        stroke="#b91c1c"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
+      <path d="M17 58 A30 30 0 0 0 63 58" stroke="#0e5b37" strokeWidth="2.3" strokeLinecap="round" />
+      <path d="M20 60.5 A29 29 0 0 0 60 60.5" stroke="#e5b342" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M24 62.7 A28 28 0 0 0 56 62.7" stroke="#b91c1c" strokeWidth="2" strokeLinecap="round" />
 
       {/* New Alegnta Sanctuary Shield / Arch */}
       <path
-        d="M40 13 C50 18.5 57 25 57 37.5 C57 47.5 49.5 54.5 40 58.5 C30.5 54.5 23 47.5 23 37.5 C23 25 30 18.5 40 13 Z"
+        d="M40 12 C51 17.5 58 24.5 58 37.5 C58 48 50 55.5 40 59.5 C30 55.5 22 48 22 37.5 C22 24.5 29 17.5 40 12 Z"
         fill={`url(#${emeraldId})`}
         stroke={`url(#${goldId})`}
         strokeWidth="1.8"
       />
 
-      {/* Integrated EOTC Lalibela Processional Cross */}
+      {/* Subtle Diagonal Lalibela Rays Behind Center */}
       <path
-        d="M40 19 L42.8 25.5 L40 28 L37.2 25.5 Z
-           M40 48 L42.8 41.5 L40 39 L37.2 41.5 Z
-           M27 33.5 L33.5 30.8 L36 33.5 L33.5 36.2 Z
-           M53 33.5 L46.5 30.8 L44 33.5 L46.5 36.2 Z"
-        fill={`url(#${goldId})`}
+        d="M32 25 L48 41 M48 25 L32 41"
+        stroke="#e5b342"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        opacity="0.45"
       />
-      <rect x="38.2" y="24.5" width="3.6" height="18.5" rx="1.2" fill={`url(#${goldId})`} />
-      <rect x="30.5" y="31.7" width="19" height="3.6" rx="1.2" fill={`url(#${goldId})`} />
-      <circle cx="40" cy="33.5" r="3.4" fill="#0b4c2e" stroke="#fde69a" strokeWidth="1.3" />
-      <circle cx="40" cy="33.5" r="1.3" fill="#fde69a" />
+
+      {/* Bold High-Contrast EOTC Meskel (Ethiopian Orthodox Cross) */}
+      <path
+        d="M40 16.5
+           L44.2 21.2 L42.5 22.8 L42.5 30.5
+           L50.2 30.5 L51.8 28.8 L56.5 33
+           L51.8 37.2 L50.2 35.5 L42.5 35.5
+           L42.5 44.5 L44.2 46.2 L40 51
+           L35.8 46.2 L37.5 44.5 L37.5 35.5
+           L29.8 35.5 L28.2 37.2 L23.5 33
+           L28.2 28.8 L29.8 30.5 L37.5 30.5
+           L37.5 22.8 L35.8 21.2 Z"
+        fill={`url(#${crossGoldId})`}
+        stroke="#062817"
+        strokeWidth="0.9"
+        strokeLinejoin="round"
+      />
+
+      {/* Cross Center Medallion */}
+      <circle cx="40" cy="33" r="4.2" fill="#0b4a2c" stroke="#fff6cc" strokeWidth="1.4" />
+      <circle cx="40" cy="33" r="1.7" fill="#fff6cc" />
 
       {/* Open Gospel & Support Arc inside Shield Base */}
-      <path
-        d="M30 48.5 Q40 53.5 50 48.5"
-        stroke="#fde69a"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
+      <path d="M30 51.5 Q40 56 50 51.5" stroke="#fde69a" strokeWidth="1.7" strokeLinecap="round" />
     </svg>
   );
 }
