@@ -23,6 +23,7 @@ import {
 import type { Diocese, Parish } from '@eotc/shared';
 import { useApp } from '../context/AppContext.tsx';
 import { api } from '../lib/api.ts';
+import { AlegntaLogo } from '../components/AlegntaLogo.tsx';
 
 export function LoginPage() {
   const { lang, setLang, theme, toggleTheme, tr, setPage, intendedPage, loginSuccess, setVerifyModalOpen } = useApp();
@@ -91,11 +92,7 @@ export function LoginPage() {
       <header className="login-topbar">
         <div className="container login-topbar-inner">
           <div className="brand" onClick={() => setPage('home')} style={{ color: '#fff' }}>
-            <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true">
-              <circle cx="32" cy="32" r="30" fill="#093a22" stroke="#d49b27" strokeWidth="2.5" />
-              <path d="M32 10 L35 25 L50 28 L35 31 L32 52 L29 31 L14 28 L29 25 Z" fill="#e5b342" />
-              <circle cx="32" cy="28" r="4.5" fill="#093a22" />
-            </svg>
+            <AlegntaLogo size={40} variant="dark" />
             <div>
               <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#fff', lineHeight: 1.1 }}>
                 {tr('brandName')}
@@ -263,17 +260,7 @@ export function LoginPage() {
         {/* Right Floating Member Auth Card */}
         <div className="login-card-wrap">
           <div className="login-crest-badge" aria-hidden="true">
-            <svg width="48" height="48" viewBox="0 0 64 64">
-              <circle cx="32" cy="32" r="29" fill="#ffffff" stroke="#e5b342" strokeWidth="3" />
-              <path d="M32 11 L35 25 L49 28 L35 31 L32 51 L29 31 L15 28 L29 25 Z" fill="#d49b27" />
-              <path
-                d="M17 44 C22 50, 42 50, 47 44"
-                fill="none"
-                stroke="#0e5b37"
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
-            </svg>
+            <AlegntaLogo size={50} variant="light" />
           </div>
 
           <div className="login-card">

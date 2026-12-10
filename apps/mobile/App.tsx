@@ -2,6 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { MobileAppProvider, useMobileApp, type MobileScreen } from './src/context/MobileAppContext';
+import { AlegntaLogo } from './src/components/AlegntaLogo';
 import { CharityScreen } from './src/screens/CharityScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { LoginScreen } from './src/screens/LoginScreen';
@@ -52,11 +53,14 @@ function MobileShell() {
 
       {/* Top App Bar */}
       <View style={[styles.header, { backgroundColor: palette.card, borderBottomColor: palette.border }]}>
-        <Pressable onPress={() => navigate('home')}>
-          <Text style={{ fontSize: 18, fontWeight: '800', color: palette.heading }}>
-            {tr('brandName')}
-          </Text>
-          <Text style={{ fontSize: 11, color: palette.textMuted }}>{tr('brandTagline')}</Text>
+        <Pressable onPress={() => navigate('home')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <AlegntaLogo size={34} variant={theme === 'night' ? 'dark' : 'light'} />
+          <View>
+            <Text style={{ fontSize: 18, fontWeight: '800', color: palette.heading }}>
+              {tr('brandName')}
+            </Text>
+            <Text style={{ fontSize: 11, color: palette.textMuted }}>{tr('brandTagline')}</Text>
+          </View>
         </Pressable>
 
         <View style={styles.headerActions}>

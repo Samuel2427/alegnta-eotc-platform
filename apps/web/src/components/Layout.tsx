@@ -22,26 +22,7 @@ import { formatEthiopianDate } from '@eotc/shared';
 import { useApp, type PageRoute } from '../context/AppContext.tsx';
 import { AuthModal } from './AuthModal.tsx';
 import { VerifyReceiptModal } from './VerifyReceiptModal.tsx';
-
-function EotcCrestSvg() {
-  return (
-    <svg width="42" height="42" viewBox="0 0 64 64" aria-hidden="true">
-      <circle cx="32" cy="32" r="30" fill="#fbf3df" stroke="#d49b27" strokeWidth="2.5" />
-      <path
-        d="M32 10 L35 25 L50 28 L35 31 L32 52 L29 31 L14 28 L29 25 Z"
-        fill="#0e5b37"
-      />
-      <circle cx="32" cy="28" r="5" fill="#d49b27" />
-      <path
-        d="M20 44 C24 49, 40 49, 44 44"
-        fill="none"
-        stroke="#d49b27"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
+import { AlegntaLogo } from './AlegntaLogo.tsx';
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const {
@@ -88,7 +69,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <header className="topbar no-print">
         <div className="container topbar-inner">
           <div className="brand" onClick={() => setPage('home')}>
-            <EotcCrestSvg />
+            <AlegntaLogo size={42} variant={theme === 'night' ? 'dark' : 'light'} />
             <div>
               <div className="brand-title">{tr('brandName')}</div>
               <div className="brand-subtitle">{tr('brandTagline')}</div>
@@ -250,7 +231,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             {/* Brand & Mission */}
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-                <EotcCrestSvg />
+                <AlegntaLogo size={44} variant="dark" />
                 <div>
                   <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#ffffff' }}>
                     {tr('brandName')}
