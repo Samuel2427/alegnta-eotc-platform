@@ -79,48 +79,64 @@ export function ContactPage() {
 
       {/* 4 Quick Support Highlight Cards */}
       <div className="stats-grid" style={{ marginBottom: 24 }}>
-        <div className="stat-card">
-          <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Phone size={14} color="var(--green-accent)" />
-            <span>{lang === 'am' ? 'የስልክ መስመር' : 'Phone Helpline'}</span>
+        <a href="tel:+251111234567" className="stat-card contact-highlight-card">
+          <div className="contact-card-accent" style={{ background: '#0e5b37' }} />
+          <div className="contact-card-head">
+            <span className="contact-card-icon" style={{ background: 'var(--green-100)', color: 'var(--green-accent)' }}>
+              <Phone size={20} />
+            </span>
+            <span className="badge badge-green">{lang === 'am' ? 'ቀጥታ ይደውሉ' : 'Call Now'}</span>
           </div>
-          <div className="stat-value" style={{ fontSize: '1.1rem' }}>+251 11 123 4567</div>
-          <div style={{ fontSize: '0.76rem', color: 'var(--ink-500)', marginTop: 4 }}>+251 911 200 001</div>
-        </div>
+          <div className="stat-label">{lang === 'am' ? 'የስልክ መስመር' : 'Phone Helpline'}</div>
+          <div className="stat-value" style={{ fontSize: '1.12rem' }}>+251 11 123 4567</div>
+          <div style={{ fontSize: '0.78rem', color: 'var(--ink-500)', marginTop: 4 }}>+251 911 200 001</div>
+        </a>
 
-        <div className="stat-card">
-          <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Mail size={14} color="var(--green-accent)" />
-            <span>{lang === 'am' ? 'ኢሜይል' : 'Email Support'}</span>
+        <a href="mailto:support@alegnta.org" className="stat-card contact-highlight-card">
+          <div className="contact-card-accent" style={{ background: '#d49b27' }} />
+          <div className="contact-card-head">
+            <span className="contact-card-icon" style={{ background: 'var(--gold-100)', color: 'var(--gold-text)' }}>
+              <Mail size={20} />
+            </span>
+            <span className="badge badge-gold">{lang === 'am' ? 'ኢሜይል ላክ' : 'Email'}</span>
           </div>
-          <div className="stat-value" style={{ fontSize: '1.1rem' }}>support@alegnta.org</div>
-          <div style={{ fontSize: '0.76rem', color: 'var(--ink-500)', marginTop: 4 }}>
+          <div className="stat-label">{lang === 'am' ? 'ኢሜይል' : 'Email Support'}</div>
+          <div className="stat-value" style={{ fontSize: '1.08rem' }}>support@alegnta.org</div>
+          <div style={{ fontSize: '0.78rem', color: 'var(--ink-500)', marginTop: 4 }}>
             {lang === 'am' ? 'በ24 ሰዓት ውስጥ ምላሽ' : 'Replies within 24 hours'}
           </div>
-        </div>
+        </a>
 
-        <div className="stat-card">
-          <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <MapPin size={14} color="var(--green-accent)" />
-            <span>{lang === 'am' ? 'ዋና ቢሮ' : 'Headquarters'}</span>
+        <div className="stat-card contact-highlight-card">
+          <div className="contact-card-accent" style={{ background: '#0e5b37' }} />
+          <div className="contact-card-head">
+            <span className="contact-card-icon" style={{ background: 'var(--green-100)', color: 'var(--green-accent)' }}>
+              <MapPin size={20} />
+            </span>
+            <span className="badge badge-green">{lang === 'am' ? 'አዲስ አበባ' : 'Addis Ababa'}</span>
           </div>
-          <div className="stat-value" style={{ fontSize: '1.1rem' }}>
+          <div className="stat-label">{lang === 'am' ? 'ዋና ቢሮ' : 'Headquarters'}</div>
+          <div className="stat-value" style={{ fontSize: '1.08rem' }}>
             {lang === 'am' ? 'አራት ኪሎ፣ አዲስ አበባ' : 'Arat Kilo, Addis Ababa'}
           </div>
-          <div style={{ fontSize: '0.76rem', color: 'var(--ink-500)', marginTop: 4 }}>
+          <div style={{ fontSize: '0.78rem', color: 'var(--ink-500)', marginTop: 4 }}>
             {lang === 'am' ? 'ጠቅላይ ቤተ ክህነት ግቢ' : 'EOTC Patriarchate Compound'}
           </div>
         </div>
 
-        <div className="stat-card">
-          <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Clock size={14} color="var(--green-accent)" />
-            <span>{lang === 'am' ? 'የአገልግሎት ሰዓት' : 'Service Hours'}</span>
+        <div className="stat-card contact-highlight-card">
+          <div className="contact-card-accent" style={{ background: '#d49b27' }} />
+          <div className="contact-card-head">
+            <span className="contact-card-icon" style={{ background: 'var(--gold-100)', color: 'var(--gold-text)' }}>
+              <Clock size={20} />
+            </span>
+            <span className="badge badge-gold">{lang === 'am' ? 'ክፍት' : 'Open'}</span>
           </div>
-          <div className="stat-value" style={{ fontSize: '1.1rem' }}>
+          <div className="stat-label">{lang === 'am' ? 'የአገልግሎት ሰዓት' : 'Service Hours'}</div>
+          <div className="stat-value" style={{ fontSize: '1.08rem' }}>
             {lang === 'am' ? 'ሰኞ – ቅዳሜ' : 'Mon – Sat'}
           </div>
-          <div style={{ fontSize: '0.76rem', color: 'var(--ink-500)', marginTop: 4 }}>
+          <div style={{ fontSize: '0.78rem', color: 'var(--ink-500)', marginTop: 4 }}>
             {lang === 'am' ? '2:30 – 11:30 (በኢትዮጵያ ሰዓት)' : '8:30 AM – 5:30 PM EAT'}
           </div>
         </div>
