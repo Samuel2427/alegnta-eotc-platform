@@ -158,16 +158,34 @@ export function seedDatabase(db: DatabaseSync): void {
 
   // 6. Sunday School Courses, Lessons & Quizzes
   const insertCourse = db.prepare(`
-    INSERT INTO courses (id, track, level, title, title_am, description, description_am, instructor_name, parish_id, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO courses (id, track, level, age_group, min_age, max_age, title, title_am, description, description_am, instructor_name, parish_id, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   const courses = [
+    [
+      'crs-children-mezmur',
+      'MEZMUR',
+      'BEGINNER',
+      'CHILDREN',
+      5,
+      11,
+      'Children’s Bible Stories & Joyful Sunday Hymns (Ages 5–11)',
+      'የሕጻናት የመጽሐፍ ቅዱስ ታሪኮች እና መዝሙራት (ከ5–11 ዓመት)',
+      'Simple, joyful songs and stories of Creation, Noah, David, and Guardian Angels tailored for young children.',
+      'ስለ ፍጥረት፣ ኖኅ፣ ቅዱስ ዳዊት እና ቅዱሳን መላእክት ለሕጻናት በቀላሉ የተዘጋጁ ታሪኮችና መዝሙራት።',
+      'Memhirt Tigist Haile',
+      'par-trinity',
+      now,
+    ],
     [
       'crs-dogma',
       'DOGMA',
       'BEGINNER',
+      'YOUTH',
+      12,
+      18,
       'Foundations of Tewahedo Faith (Five Pillars of Mystery)',
-      'መሠረተ ሃይማኖት — አምስቱ አዕማደ ምሥጢር',
+      'መሠረተ ሃይማኖት — አምስቱ አዕማደ ምሥጢር (ከ12–18 ዓመት)',
       'Clear, scripture-grounded instruction on the Five Pillars of Mystery: Mystery of the Trinity, Incarnation, Baptism, Eucharist, and Resurrection.',
       'ስለ አምስቱ አዕማደ ምሥጢር (ምሥጢረ ሥላሴ፣ ሥጋዌ፣ ጥምቀት፣ ቁርባን እና ትንሣኤ ሙታን) ግልጽና በቅዱሳት መጻሕፍት የተደገፈ ትምህርት።',
       'Diakon Dawit Bekele',
@@ -178,8 +196,11 @@ export function seedDatabase(db: DatabaseSync): void {
       'crs-mezmur',
       'MEZMUR',
       'BEGINNER',
+      'ALL_AGES',
+      5,
+      99,
       'Introduction to St. Yared Zema & Sunday Hymns',
-      'የቅዱስ ያሬድ ዜማ እና የሰንበት ት/ቤት መዝሙራት',
+      'የቅዱስ ያሬድ ዜማ እና የሰንበት ት/ቤት መዝሙራት (ለሁሉም ዕድሜ)',
       'Learn the heritage of Saint Yared’s three modes (Ge’ez, Ezel, Araray), liturgical seasons, and congregational hymns.',
       'የቅዱስ ያሬድን ሦስቱን የዜማ ስልቶች (ግዕዝ፣ ዕዝል፣ አራራይ) እና የዓውደ ዓመት መዝሙራትን መሠረታዊ ዕውቀት ይማሩ።',
       'Merigeta Zelalem Birhanu',
@@ -190,8 +211,11 @@ export function seedDatabase(db: DatabaseSync): void {
       'crs-history',
       'CHURCH_HISTORY',
       'INTERMEDIATE',
-      'History of the Ethiopian Orthodox Tewahedo Church',
-      'የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተ ክርስቲያን ታሪክ',
+      'YOUNG_ADULT',
+      18,
+      35,
+      'History of the Ethiopian Orthodox Tewahedo Church (Ages 18–35)',
+      'የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተ ክርስቲያን ታሪክ (ከ18–35 ዓመት)',
       'Journey from the Ethiopian Eunuch & Aksumite Kingdom through the Nine Saints, King Lalibela, and modern parish revival.',
       'ከጃንደረባው ጥምቀትና ከአክሱም ዘመን እስከ ተሰዓቱ ቅዱሳን፣ ቅዱስ ላሊበላ እና የዘመናችን የቤተ ክርስቲያን አገልግሎት ታሪክ።',
       'Memhir Alemayehu Girma',
@@ -201,9 +225,12 @@ export function seedDatabase(db: DatabaseSync): void {
     [
       'crs-geez',
       'GEEZ',
-      'BEGINNER',
-      'Foundational Ge’ez Reading & Liturgical Vocabulary',
-      'መሠረታዊ የግዕዝ ንባብ እና የቅዳሴ ቃላት',
+      'ADVANCED',
+      'ADULT',
+      18,
+      99,
+      'Foundational Ge’ez Reading & Liturgical Vocabulary (18+)',
+      'መሠረታዊ የግዕዝ ንባብ እና የቅዳሴ ቃላት (18+ ዓመት)',
       'Master Fidel pronunciation rules, common liturgical responses (Egzio Meharene Kirstos), and foundational Ge’ez grammar.',
       'የግዕዝ ፊደላት አነባበብ፣ የተለመዱ የቅዳሴ ምልልሶች እና መሠረታዊ የግዕዝ ሰዋሰው ትምህርት።',
       'Liqe Hiruyan Abba Mekonnen',
@@ -218,6 +245,15 @@ export function seedDatabase(db: DatabaseSync): void {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   const lessons = [
+    [
+      'les-child-1', 'crs-children-mezmur', 1,
+      'God Created the Heavens, Earth & Us',
+      'እግዚአብሔር ሰማይን፣ ምድርን እና እኛን ፈጠረ',
+      12,
+      'In the beginning God created light, the sky, oceans, trees, animals, and humanity out of love. Children learn to thank God every morning with short prayers and joyful hymns.',
+      'በመጀመሪያ እግዚአብሔር ብርሃንን፣ ሰማይን፣ ባሕርን፣ ዛፎችንና ሰውን በፍቅር ፈጠረ። ሕጻናት በየጠዋቱ በጸሎትና በመዝሙር እግዚአብሔርን ማመስገንን ይማራሉ።',
+      'Genesis 1:1; Psalm 150',
+    ],
     [
       'les-dogma-1', 'crs-dogma', 1,
       'Mystery of the Holy Trinity (Mistere Selassie)',

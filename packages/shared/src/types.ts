@@ -36,6 +36,8 @@ export interface User {
   parishName?: string | null;
   dioceseName?: string | null;
   preferredLanguage: LanguageCode;
+  age?: number | null;
+  knowledgeLevel?: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
   monthlyTitheCommitmentEtb?: number;
   createdAt: string;
 }
@@ -152,13 +154,20 @@ export interface Lesson {
   content: string;
   contentAm: string;
   scriptureReference: string;
+  mediaFileName?: string | null;
+  mediaDataUrl?: string | null;
   completed?: boolean;
 }
+
+export type AgeGroup = 'CHILDREN' | 'YOUTH' | 'YOUNG_ADULT' | 'ADULT' | 'ALL_AGES';
 
 export interface Course {
   id: string;
   track: CourseTrack;
   level: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
+  ageGroup?: AgeGroup;
+  minAge?: number;
+  maxAge?: number;
   title: string;
   titleAm: string;
   description: string;
@@ -169,6 +178,21 @@ export interface Course {
   lessonCount?: number;
   enrolledCount?: number;
   enrollment?: Enrollment | null;
+}
+
+export interface StudentResult {
+  enrollmentId: string;
+  courseId: string;
+  courseTitle: string;
+  courseTitleAm: string;
+  track: CourseTrack;
+  level: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
+  progressPercent: number;
+  quizScore: number | null;
+  passed: boolean;
+  certificateCode: string | null;
+  enrolledAt: string;
+  completedAt: string | null;
 }
 
 export interface Enrollment {

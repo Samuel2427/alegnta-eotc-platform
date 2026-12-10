@@ -198,6 +198,13 @@ export function initializeSchema(db: DatabaseSync): void {
   ensureColumn(db, 'contributions', 'proof_data_url', 'TEXT');
   ensureColumn(db, 'charity_donations', 'proof_file_name', 'TEXT');
   ensureColumn(db, 'charity_donations', 'proof_data_url', 'TEXT');
+  ensureColumn(db, 'users', 'age', 'INTEGER');
+  ensureColumn(db, 'users', 'knowledge_level', "TEXT DEFAULT 'BEGINNER'");
+  ensureColumn(db, 'courses', 'age_group', "TEXT DEFAULT 'ALL_AGES'");
+  ensureColumn(db, 'courses', 'min_age', 'INTEGER DEFAULT 5');
+  ensureColumn(db, 'courses', 'max_age', 'INTEGER DEFAULT 99');
+  ensureColumn(db, 'lessons', 'media_file_name', 'TEXT');
+  ensureColumn(db, 'lessons', 'media_data_url', 'TEXT');
 }
 
 function ensureColumn(db: DatabaseSync, table: string, column: string, definition: string): void {

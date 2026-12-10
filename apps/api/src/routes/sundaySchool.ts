@@ -41,19 +41,34 @@ export function createSundaySchoolRouter(db: DatabaseSync): Router {
   const router = Router();
 
   router.get('/courses', requireAuth, (req: AuthenticatedRequest, res) => {
-    const { track } = req.query;
+    const { track, age, level } = req.query;
     const conditions: string[] = [];
-    const params: string[] = [];
+    const params: Array<string | number> = [];
 
     if (track && VALID_TRACKS.includes(track as CourseTrack)) {
       conditions.push('c.track = ?');
       params.push(String(track));
     }
 
+    if (age !== undefined && age !== '') {
+      const numericAge = Number(age);
+      if (Number.isFinite(numericAge) && numericAge > 0) {
+        conditions.push('(COALESCE(c.min_age, 5) <= ? AND COALESCE(c.max_age, 99) >= ?)');
+        params.push(numericAge, numericAge);
+      }
+    }
+
+    if (level === 'BEGINNER' || level === 'INTERMEDIATE' || level === 'ADVANCED') {
+      conditions.push('c.level = ?');
+      params.push(level);
+    }
+
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
     const courses = db
       .prepare(
-        `SELECT c.id, c.track, c.level, c.title, c.title_am AS titleAm,
+        `SELECT c.id, c.track, c.level, COALESCE(c.age_group, 'ALL_AGES') AS ageGroup,
+                COALESCE(c.min_age, 5) AS minAge, COALESCE(c.max_age, 99) AS maxAge,
+                c.title, c.title_am AS titleAm,
                 c.description, c.description_am AS descriptionAm,
                 c.instructor_name AS instructorName, c.parish_id AS parishId,
                 p.name AS parishName,
@@ -83,7 +98,9 @@ export function createSundaySchoolRouter(db: DatabaseSync): Router {
     const courseId = String(req.params.id);
     const course = db
       .prepare(
-        `SELECT c.id, c.track, c.level, c.title, c.title_am AS titleAm,
+        `SELECT c.id, c.track, c.level, COALESCE(c.age_group, 'ALL_AGES') AS ageGroup,
+                COALESCE(c.min_age, 5) AS minAge, COALESCE(c.max_age, 99) AS maxAge,
+                c.title, c.title_am AS titleAm,
                 c.description, c.description_am AS descriptionAm,
                 c.instructor_name AS instructorName, c.parish_id AS parishId,
                 p.name AS parishName
@@ -102,7 +119,8 @@ export function createSundaySchoolRouter(db: DatabaseSync): Router {
       .prepare(
         `SELECT id, course_id AS courseId, order_index AS orderIndex, title, title_am AS titleAm,
                 duration_minutes AS durationMinutes, content, content_am AS contentAm,
-                scripture_reference AS scriptureReference
+                scripture_reference AS scriptureReference,
+                media_file_name AS mediaFileName, media_data_url AS mediaDataUrl
          FROM lessons
          WHERE course_id = ?
          ORDER BY order_index ASC`,
@@ -391,12 +409,45 @@ export function createSundaySchoolRouter(db: DatabaseSync): Router {
     },
   );
 
+  router.get('/my-results', requireAuth, (req: AuthenticatedRequest, res) => {
+    const rows = db
+      .prepare(
+        `SELECT e.id AS enrollmentId, e.course_id AS courseId, c.title AS courseTitle,
+                c.title_am AS courseTitleAm, c.track, c.level,
+                e.progress_percent AS progressPercent, e.quiz_score AS quizScore,
+                e.certificate_code AS certificateCode, e.enrolled_at AS enrolledAt,
+                e.completed_at AS completedAt
+         FROM enrollments e
+         JOIN courses c ON c.id = e.course_id
+         WHERE e.user_id = ?
+         ORDER BY e.enrolled_at DESC`,
+      )
+      .all(req.user!.sub) as Array<Record<string, unknown>>;
+
+    const results = rows.map((r) => ({
+      ...r,
+      passed: r.quizScore !== null && Number(r.quizScore) >= 60,
+    }));
+
+    res.json({ results });
+  });
+
   router.post(
     '/courses',
     requireAuth,
     requireRole('NATIONAL_ADMIN', 'DIOCESE_ADMIN', 'PARISH_ADMIN', 'TEACHER'),
     (req: AuthenticatedRequest, res) => {
-      const { track, level = 'BEGINNER', title, titleAm, description, descriptionAm } = req.body ?? {};
+      const {
+        track,
+        level = 'BEGINNER',
+        ageGroup = 'ALL_AGES',
+        minAge = 5,
+        maxAge = 99,
+        title,
+        titleAm,
+        description,
+        descriptionAm,
+      } = req.body ?? {};
       if (!VALID_TRACKS.includes(track) || !title || !titleAm || !description || !descriptionAm) {
         res.status(400).json({ error: 'Track and bilingual title & description are required.' });
         return;
@@ -408,12 +459,15 @@ export function createSundaySchoolRouter(db: DatabaseSync): Router {
       const id = `crs-${crypto.randomUUID().slice(0, 8)}`;
 
       db.prepare(
-        `INSERT INTO courses (id, track, level, title, title_am, description, description_am, instructor_name, parish_id, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO courses (id, track, level, age_group, min_age, max_age, title, title_am, description, description_am, instructor_name, parish_id, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       ).run(
         id,
         track,
         level,
+        String(ageGroup),
+        Math.max(4, Number(minAge) || 5),
+        Math.min(120, Number(maxAge) || 99),
         String(title),
         String(titleAm),
         String(description),
@@ -425,12 +479,76 @@ export function createSundaySchoolRouter(db: DatabaseSync): Router {
 
       const created = db
         .prepare(
-          `SELECT id, track, level, title, title_am AS titleAm, description, description_am AS descriptionAm,
+          `SELECT id, track, level, age_group AS ageGroup, min_age AS minAge, max_age AS maxAge,
+                  title, title_am AS titleAm, description, description_am AS descriptionAm,
                   instructor_name AS instructorName, parish_id AS parishId
            FROM courses WHERE id = ?`,
         )
         .get(id);
       res.status(201).json({ course: created });
+    },
+  );
+
+  router.post(
+    '/courses/:id/lessons',
+    requireAuth,
+    requireRole('NATIONAL_ADMIN', 'DIOCESE_ADMIN', 'PARISH_ADMIN', 'TEACHER'),
+    (req, res) => {
+      const courseId = String(req.params.id);
+      const course = db.prepare('SELECT id FROM courses WHERE id = ?').get(courseId);
+      if (!course) {
+        res.status(404).json({ error: 'Course not found.' });
+        return;
+      }
+
+      const {
+        title,
+        titleAm,
+        durationMinutes = 15,
+        content,
+        contentAm,
+        scriptureReference = 'Psalm 150',
+        mediaFileName,
+        mediaDataUrl,
+      } = req.body ?? {};
+
+      if (!title || !titleAm || !content || !contentAm) {
+        res.status(400).json({ error: 'Bilingual lesson/mezmur title and content are required.' });
+        return;
+      }
+
+      const maxRow = db
+        .prepare('SELECT COALESCE(MAX(order_index), 0) AS maxOrder FROM lessons WHERE course_id = ?')
+        .get(courseId) as { maxOrder: number };
+      const id = `les-${crypto.randomUUID().slice(0, 8)}`;
+
+      db.prepare(
+        `INSERT INTO lessons (id, course_id, order_index, title, title_am, duration_minutes, content, content_am, scripture_reference, media_file_name, media_data_url)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).run(
+        id,
+        courseId,
+        maxRow.maxOrder + 1,
+        String(title),
+        String(titleAm),
+        Math.max(1, Number(durationMinutes) || 15),
+        String(content),
+        String(contentAm),
+        String(scriptureReference),
+        mediaFileName ? String(mediaFileName).slice(0, 200) : null,
+        mediaDataUrl ? String(mediaDataUrl) : null,
+      );
+
+      const created = db
+        .prepare(
+          `SELECT id, course_id AS courseId, order_index AS orderIndex, title, title_am AS titleAm,
+                  duration_minutes AS durationMinutes, content, content_am AS contentAm,
+                  scripture_reference AS scriptureReference,
+                  media_file_name AS mediaFileName, media_data_url AS mediaDataUrl
+           FROM lessons WHERE id = ?`,
+        )
+        .get(id);
+      res.status(201).json({ lesson: created });
     },
   );
 

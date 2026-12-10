@@ -239,5 +239,36 @@ describe('Alegnta EOTC National Platform API', () => {
     assert.equal(quiz.body.passed, true);
     assert.equal(quiz.body.scorePercent, 100);
     assert.ok(quiz.body.enrollment.certificateCode);
+
+    const results = await request('/api/sunday-school/my-results', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.equal(results.status, 200);
+    assert.ok(results.body.results.some((r: { courseId: string; passed: boolean }) => r.courseId === 'crs-mezmur' && r.passed));
+
+    const ageFiltered = await request('/api/sunday-school/courses?age=9', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.equal(ageFiltered.status, 200);
+    assert.ok(ageFiltered.body.courses.some((c: { id: string }) => c.id === 'crs-children-mezmur'));
+
+    // Admin can upload a new lesson/mezmur
+    const adminLogin = await request('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: 'admin@alegnta.org', password: 'Password123!' }),
+    });
+    const uploaded = await request('/api/sunday-school/courses/crs-mezmur/lessons', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${adminLogin.body.token}` },
+      body: JSON.stringify({
+        title: 'Sunday Morning Mezmur Practice',
+        titleAm: 'የእሁድ ጠዋት መዝሙር ልምምድ',
+        content: 'Practice hymn lyrics.',
+        contentAm: 'የመዝሙር ግጥም ልምምድ።',
+        scriptureReference: 'Psalm 150',
+      }),
+    });
+    assert.equal(uploaded.status, 201);
+    assert.equal(uploaded.body.lesson.title, 'Sunday Morning Mezmur Practice');
   });
 });

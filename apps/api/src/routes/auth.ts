@@ -23,6 +23,8 @@ interface UserRow {
   parish_name: string | null;
   diocese_name: string | null;
   preferred_language: 'en' | 'am';
+  age: number | null;
+  knowledge_level: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' | null;
   monthly_tithe_commitment_etb: number;
   created_at: string;
 }
@@ -40,6 +42,8 @@ function mapUser(row: UserRow): User {
     parishName: row.parish_name,
     dioceseName: row.diocese_name,
     preferredLanguage: row.preferred_language,
+    age: row.age,
+    knowledgeLevel: row.knowledge_level ?? 'BEGINNER',
     monthlyTitheCommitmentEtb: row.monthly_tithe_commitment_etb,
     createdAt: row.created_at,
   };
@@ -181,7 +185,8 @@ export function createAuthRouter(db: DatabaseSync): Router {
   });
 
   router.patch('/me', requireAuth, (req: AuthenticatedRequest, res) => {
-    const { preferredLanguage, parishId, monthlyTitheCommitmentEtb } = req.body ?? {};
+    const { preferredLanguage, parishId, monthlyTitheCommitmentEtb, age, knowledgeLevel } =
+      req.body ?? {};
     const current = getUserById(db, req.user!.sub);
     if (!current) {
       res.status(404).json({ error: 'User not found' });
@@ -211,11 +216,24 @@ export function createAuthRouter(db: DatabaseSync): Router {
         ? Math.max(0, Number(monthlyTitheCommitmentEtb) || 0)
         : current.monthlyTitheCommitmentEtb ?? 0;
 
+    const nextAge =
+      age !== undefined && age !== null && age !== ''
+        ? Math.max(4, Math.min(120, Math.round(Number(age))))
+        : current.age ?? null;
+
+    const nextKnowledge =
+      knowledgeLevel === 'BEGINNER' ||
+      knowledgeLevel === 'INTERMEDIATE' ||
+      knowledgeLevel === 'ADVANCED'
+        ? knowledgeLevel
+        : current.knowledgeLevel ?? 'BEGINNER';
+
     db.prepare(
       `UPDATE users
-       SET preferred_language = ?, parish_id = ?, diocese_id = ?, monthly_tithe_commitment_etb = ?
+       SET preferred_language = ?, parish_id = ?, diocese_id = ?, monthly_tithe_commitment_etb = ?,
+           age = ?, knowledge_level = ?
        WHERE id = ?`,
-    ).run(nextLang, nextParishId, nextDioceseId, nextCommitment, current.id);
+    ).run(nextLang, nextParishId, nextDioceseId, nextCommitment, nextAge, nextKnowledge, current.id);
 
     const updated = getUserById(db, current.id)!;
     res.json({ user: updated });

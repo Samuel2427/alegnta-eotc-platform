@@ -15,6 +15,7 @@ import type {
   PaymentMethod,
   PlatformAnalytics,
   QuizQuestion,
+  StudentResult,
   User,
 } from '@eotc/shared';
 
@@ -79,6 +80,8 @@ export const api = {
     preferredLanguage?: LanguageCode;
     parishId?: string;
     monthlyTitheCommitmentEtb?: number;
+    age?: number;
+    knowledgeLevel?: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
   }) =>
     apiFetch<{ user: User }>('/auth/me', {
       method: 'PATCH',
@@ -225,10 +228,51 @@ export const api = {
     }),
 
   // Sunday School
-  getCourses: (track?: string) =>
-    apiFetch<{ courses: Course[] }>(
-      track ? `/sunday-school/courses?track=${encodeURIComponent(track)}` : '/sunday-school/courses',
-    ),
+  getCourses: (params?: { track?: string; age?: number; level?: string }) => {
+    const q = new URLSearchParams();
+    if (params?.track) q.set('track', params.track);
+    if (params?.age) q.set('age', String(params.age));
+    if (params?.level) q.set('level', params.level);
+    const qs = q.toString();
+    return apiFetch<{ courses: Course[] }>(`/sunday-school/courses${qs ? `?${qs}` : ''}`);
+  },
+
+  getMySundaySchoolResults: () =>
+    apiFetch<{ results: StudentResult[] }>('/sunday-school/my-results'),
+
+  createSundaySchoolCourse: (payload: {
+    track: string;
+    level: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
+    ageGroup: string;
+    minAge: number;
+    maxAge: number;
+    title: string;
+    titleAm: string;
+    description: string;
+    descriptionAm: string;
+  }) =>
+    apiFetch<{ course: Course }>('/sunday-school/courses', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  uploadSundaySchoolLesson: (
+    courseId: string,
+    payload: {
+      title: string;
+      titleAm: string;
+      durationMinutes: number;
+      content: string;
+      contentAm: string;
+      scriptureReference: string;
+      mediaFileName?: string;
+      mediaDataUrl?: string;
+    },
+  ) =>
+    apiFetch<{ lesson: Lesson }>(`/sunday-school/courses/${encodeURIComponent(courseId)}/lessons`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 
   getCourseDetail: (courseId: string) =>
     apiFetch<{
