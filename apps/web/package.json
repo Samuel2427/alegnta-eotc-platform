@@ -11,6 +11,7 @@
   "dependencies": {
     "@eotc/shared": "*",
     "@types/qrcode": "^1.5.6",
+    "jsqr": "^1.4.0",
     "lucide-react": "^0.469.0",
     "qrcode": "^1.5.4",
     "react": "^19.0.0",
