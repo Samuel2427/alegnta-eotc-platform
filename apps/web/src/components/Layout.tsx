@@ -311,44 +311,34 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <h4 className="footer-heading">
                 {lang === 'am' ? 'የገንቢ መረጃ' : 'Developer Info'}
               </h4>
-              <div className="footer-dev-card">
-                <div className="footer-dev-header">
-                  <div className="footer-dev-avatar" aria-hidden="true">
-                    <Code2 size={17} />
-                  </div>
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontWeight: 800, color: '#ffffff', fontSize: '0.92rem', lineHeight: 1.2 }}>
-                      Samuel
-                    </div>
-                    <div style={{ fontSize: '0.75rem', color: '#fce29c', fontWeight: 600 }}>
-                      @Samuel2427
-                    </div>
-                  </div>
+              <div className="footer-contact-list">
+                <div>
+                  <Code2 size={15} color="#fce29c" />
+                  <span>Samuel (@Samuel2427)</span>
                 </div>
-
-                <div style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.86)', lineHeight: 1.45 }}>
-                  {lang === 'am'
-                    ? 'የዌብ እና ሞባይል መተግበሪያ ገንቢ'
-                    : 'Full-Stack Web & Mobile Developer'}
+                <div>
+                  <UserIcon size={15} color="#fce29c" />
+                  <span>
+                    {lang === 'am'
+                      ? 'የዌብ እና ሞባይል መተግበሪያ ገንቢ'
+                      : 'Full-Stack Web & Mobile Developer'}
+                  </span>
                 </div>
-
-                <div className="footer-dev-tags">
-                  <span className="footer-dev-tag">React</span>
-                  <span className="footer-dev-tag">Expo</span>
-                  <span className="footer-dev-tag">Node.js</span>
-                  <span className="footer-dev-tag">Chapa</span>
+                <div>
+                  <Globe size={15} color="#fce29c" />
+                  <span>React · Expo · Node.js · Chapa</span>
                 </div>
-
-                <a
-                  href="https://github.com/Samuel2427/alegnta-eotc-platform"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="footer-dev-link"
-                >
-                  <ExternalLink size={13} />
-                  <span>{lang === 'am' ? 'GitHub ላይ ይመልከቱ' : 'View on GitHub'}</span>
-                </a>
               </div>
+              <a
+                href="https://github.com/Samuel2427/alegnta-eotc-platform"
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-gold btn-sm"
+                style={{ marginTop: 12, textDecoration: 'none' }}
+              >
+                <ExternalLink size={14} />
+                <span>{lang === 'am' ? 'GitHub ላይ ይመልከቱ' : 'View on GitHub'}</span>
+              </a>
             </div>
           </div>
 
