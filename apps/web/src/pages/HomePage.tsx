@@ -8,6 +8,7 @@ import {
   HandHeart,
   HeartHandshake,
   Info,
+  Mail,
   MapPin,
   Megaphone,
   Phone,
@@ -367,42 +368,75 @@ export function HomePage() {
         {/* Monthly EOTC Church Feasts Calendar */}
         <ChurchFeastsCalendar />
 
-        {/* Compact About & Support Strip Below Calendar */}
-        <div className="home-compact-section">
-          <div className="home-support-strip">
-            <div className="home-support-info">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#fce29c', fontWeight: 800, fontSize: '0.88rem' }}>
-                <ShieldCheck size={15} />
-                <span>{lang === 'am' ? 'ስለ አለኝታ እና የድጋፍ ማዕከል' : 'About Alegnta & Support Desk'}</span>
-              </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, fontSize: '0.76rem', color: 'rgba(255,255,255,0.85)', marginTop: 4 }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <MapPin size={12} color="#fce29c" />
-                  {lang === 'am' ? 'አራት ኪሎ፣ አዲስ አበባ' : 'Arat Kilo, Addis Ababa'}
-                </span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <Phone size={12} color="#fce29c" />
-                  +251 11 123 4567
-                </span>
+        {/* About Us & Contact Us Showcase */}
+        <section
+          className="card"
+          style={{
+            padding: 26,
+            marginBottom: 48,
+            background: 'linear-gradient(125deg, #0a4629 0%, #0e5b37 65%, #147044 100%)',
+            color: '#ffffff',
+            borderColor: '#d49b27',
+          }}
+        >
+          <div className="two-col" style={{ alignItems: 'center' }}>
+            <div>
+              <span className="badge badge-gold" style={{ marginBottom: 10 }}>
+                <ShieldCheck size={12} /> {lang === 'am' ? 'ስለ እኛ እና ያግኙን' : 'About & Support'}
+              </span>
+              <h2 style={{ margin: '0 0 10px', color: '#ffffff', fontSize: '1.45rem' }}>
+                {lang === 'am'
+                  ? 'ስለ አለኝታ ራዕይ ይወቁ ወይም የድጋፍ ማዕከላችንን ያግኙ'
+                  : 'Learn More About Alegnta or Reach Our Support Desk'}
+              </h2>
+              <p style={{ margin: '0 0 16px', color: 'rgba(255,255,255,0.88)', lineHeight: 1.7 }}>
+                {lang === 'am'
+                  ? 'የቤተ ክርስቲያናችንን ታሪካዊ ፎቶዎችና ቪዲዮዎች ይመልከቱ፣ አስተዳደራዊ መዋቅሩን ይረዱ ወይም ለማንኛውም ጥያቄ የአራት ኪሎ ድጋፍ ቢሯችንን ያግኙ።'
+                  : 'Explore our church heritage gallery and videos, review our governance structure, or message our Arat Kilo Patriarchate support desk.'}
+              </p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                <button type="button" className="btn btn-gold" onClick={() => setPage('about')}>
+                  <Info size={15} />
+                  <span>{tr('navAbout')}</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  style={{ background: 'rgba(255,255,255,0.12)', color: '#ffffff', borderColor: 'rgba(255,255,255,0.35)' }}
+                  onClick={() => setPage('contact')}
+                >
+                  <Phone size={15} />
+                  <span>{tr('navContact')}</span>
+                </button>
               </div>
             </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              <button type="button" className="btn btn-gold btn-sm" onClick={() => setPage('about')}>
-                <Info size={13} />
-                <span>{tr('navAbout')}</span>
-              </button>
-              <button
-                type="button"
-                className="btn btn-outline btn-sm"
-                style={{ background: 'rgba(255,255,255,0.12)', color: '#ffffff', borderColor: 'rgba(255,255,255,0.35)' }}
-                onClick={() => setPage('contact')}
-              >
-                <Phone size={13} />
-                <span>{tr('navContact')}</span>
-              </button>
+
+            <div
+              style={{
+                background: 'rgba(6, 32, 19, 0.55)',
+                border: '1px solid rgba(229, 179, 66, 0.45)',
+                borderRadius: 16,
+                padding: 18,
+                display: 'grid',
+                gap: 10,
+                fontSize: '0.88rem',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <MapPin size={16} color="#fce29c" />
+                <span>{lang === 'am' ? 'አራት ኪሎ፣ ጠቅላይ ቤተ ክህነት ግቢ፣ አዲስ አበባ' : 'Arat Kilo, EOTC Patriarchate, Addis Ababa'}</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Phone size={16} color="#fce29c" />
+                <span>+251 11 123 4567 / +251 911 200 001</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Mail size={16} color="#fce29c" />
+                <span>support@alegnta.org</span>
+              </div>
             </div>
           </div>
-        </div>
+        </section>
       </section>
     </div>
   );
