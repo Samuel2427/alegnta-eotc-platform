@@ -367,80 +367,8 @@ export function HomePage() {
         {/* Monthly EOTC Church Feasts Calendar */}
         <ChurchFeastsCalendar />
 
-        {/* Compact Summary Row Below Calendar */}
+        {/* Compact About & Support Strip Below Calendar */}
         <div className="home-compact-section">
-          <div className="home-mini-grid">
-            {/* 1. Tithe & Offering */}
-            <article className="home-mini-item">
-              <img
-                src="/images/golden-cross.jpg"
-                alt="Tithe and Offering"
-                className="home-mini-img"
-              />
-              <div className="home-mini-body">
-                <h3 className="home-mini-title">
-                  {lang === 'am' ? 'አሥራትና መባዕ' : 'Tithe & Offerings'}
-                </h3>
-                <p className="home-mini-desc">
-                  {lang === 'am'
-                    ? 'በቴሌብር፣ ሲቢኢ ብርና ቻፓ በQR የተረጋገጠ ክፍያ።'
-                    : 'Give via telebirr, CBE Birr & Chapa with QR receipts.'}
-                </p>
-                <button type="button" className="btn btn-gold btn-sm" onClick={() => setPage('tithe')}>
-                  <span>{lang === 'am' ? 'ይስጡ' : 'Give'}</span>
-                  <ArrowRight size={13} />
-                </button>
-              </div>
-            </article>
-
-            {/* 2. Charity Support */}
-            <article className="home-mini-item">
-              <img
-                src="/images/charity-aid.jpg"
-                alt="Church Charity Support"
-                className="home-mini-img"
-              />
-              <div className="home-mini-body">
-                <h3 className="home-mini-title">
-                  {lang === 'am' ? 'የበጎ አድራጎት ድጋፍ' : 'Charity Support'}
-                </h3>
-                <p className="home-mini-desc">
-                  {lang === 'am'
-                    ? 'ለአብነት ተማሪዎች፣ ለአረጋውያን ካህናትና ለተቸገሩ ድጋፍ።'
-                    : 'Direct aid for Abinet scholars, elder clergy & families.'}
-                </p>
-                <button type="button" className="btn btn-green btn-sm" onClick={() => setPage('charity')}>
-                  <span>{lang === 'am' ? 'ይደግፉ' : 'Support'}</span>
-                  <ArrowRight size={13} />
-                </button>
-              </div>
-            </article>
-
-            {/* 3. Sunday School */}
-            <article className="home-mini-item">
-              <img
-                src="/images/sunday-school.jpg"
-                alt="Sunday School Education"
-                className="home-mini-img"
-              />
-              <div className="home-mini-body">
-                <h3 className="home-mini-title">
-                  {lang === 'am' ? 'ሰንበት ትምህርት ቤት' : 'Sunday School'}
-                </h3>
-                <p className="home-mini-desc">
-                  {lang === 'am'
-                    ? 'በዕድሜና በደረጃ የተመደቡ ትምህርቶችና የQR ምስክር ወረቀት።'
-                    : 'Age-tailored Orthodox courses & QR certificates.'}
-                </p>
-                <button type="button" className="btn btn-green btn-sm" onClick={() => setPage('sundaySchool')}>
-                  <span>{lang === 'am' ? 'ይማሩ' : 'Learn'}</span>
-                  <ArrowRight size={13} />
-                </button>
-              </div>
-            </article>
-          </div>
-
-          {/* Compact About & Support Strip */}
           <div className="home-support-strip">
             <div className="home-support-info">
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#fce29c', fontWeight: 800, fontSize: '0.88rem' }}>
