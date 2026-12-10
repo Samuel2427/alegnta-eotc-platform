@@ -9,6 +9,7 @@ import {
   HeartHandshake,
   Home,
   Info,
+  LayoutGrid,
   LogOut,
   Mail,
   MapPin,
@@ -177,28 +178,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </button>
           </div>
         </div>
-
-        {/* Mobile 3-Dot Navigation Dropdown (shown <= 1080px when opened) */}
-        {mobileMenuOpen && (
-          <nav className="container mobile-nav-dropdown" aria-label="Mobile Navigation">
-            <div className="mobile-nav-panel">
-              {navItems.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`mobile-nav-item ${page === item.id ? 'active' : ''}`}
-                  onClick={() => {
-                    setPage(item.id);
-                    setMobileMenuOpen(false);
-                  }}
-                >
-                  {item.icon}
-                  <span>{tr(item.labelKey)}</span>
-                </button>
-              ))}
-            </div>
-          </nav>
-        )}
 
         {/* Ethiopian Date & Parish Strip */}
         <div
@@ -393,6 +372,152 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       <AuthModal />
       <VerifyReceiptModal />
+
+      {/* Mobile Interactive App Sheet (2-column icon-card menu) */}
+      {mobileMenuOpen && (
+        <div
+          className="mobile-sheet-backdrop no-print"
+          onClick={() => setMobileMenuOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={lang === 'am' ? 'የመተግበሪያ ማውጫ' : 'App Menu'}
+        >
+          <div className="mobile-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="mobile-sheet-header">
+              <div>
+                <div style={{ fontWeight: 800, fontSize: '1.02rem', color: 'var(--heading-accent)' }}>
+                  {lang === 'am' ? 'የአለኝታ ማውጫ' : 'Alegnta Menu'}
+                </div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--ink-500)' }}>
+                  {lang === 'am' ? 'አገልግሎት ይምረጡ' : 'Choose a service or tool'}
+                </div>
+              </div>
+              <button
+                type="button"
+                className="icon-circle-btn"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Close menu"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="mobile-sheet-grid">
+              {navItems.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`mobile-sheet-card ${page === item.id ? 'active' : ''}`}
+                  onClick={() => {
+                    setPage(item.id);
+                    setMobileMenuOpen(false);
+                  }}
+                >
+                  <span className="mobile-sheet-icon">{item.icon}</span>
+                  <span>{tr(item.labelKey)}</span>
+                </button>
+              ))}
+
+              <button
+                type="button"
+                className="mobile-sheet-card"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setVerifyModalOpen(true);
+                }}
+              >
+                <span className="mobile-sheet-icon">
+                  <Search size={18} />
+                </span>
+                <span>{tr('verifyReceipt')}</span>
+              </button>
+            </div>
+
+            <div className="mobile-sheet-footer">
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => setLang(lang === 'am' ? 'en' : 'am')}
+              >
+                <Globe size={14} />
+                <span>{lang === 'am' ? 'Switch to English' : 'ወደ አማርኛ ቀይር'}</span>
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={toggleTheme}
+              >
+                {theme === 'day' ? <Moon size={14} /> : <Sun size={14} />}
+                <span>
+                  {theme === 'day'
+                    ? lang === 'am'
+                      ? 'የማታ ገጽታ'
+                      : 'Night Mode'
+                    : lang === 'am'
+                      ? 'የቀን ገጽታ'
+                      : 'Day Mode'}
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile Fixed Bottom App Tab Bar (shown <= 1080px) */}
+      <nav className="mobile-bottom-bar no-print" aria-label="Bottom App Navigation">
+        <button
+          type="button"
+          className={`mobile-tab-btn ${page === 'home' && !mobileMenuOpen ? 'active' : ''}`}
+          onClick={() => {
+            setMobileMenuOpen(false);
+            setPage('home');
+          }}
+        >
+          <Home size={19} />
+          <span>{tr('navHome')}</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-tab-btn ${page === 'tithe' && !mobileMenuOpen ? 'active' : ''}`}
+          onClick={() => {
+            setMobileMenuOpen(false);
+            setPage('tithe');
+          }}
+        >
+          <Sparkles size={19} />
+          <span>{lang === 'am' ? 'አሥራት' : 'Tithe'}</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-tab-btn ${page === 'charity' && !mobileMenuOpen ? 'active' : ''}`}
+          onClick={() => {
+            setMobileMenuOpen(false);
+            setPage('charity');
+          }}
+        >
+          <HeartHandshake size={19} />
+          <span>{lang === 'am' ? 'በጎ አድራጎት' : 'Charity'}</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-tab-btn ${page === 'sundaySchool' && !mobileMenuOpen ? 'active' : ''}`}
+          onClick={() => {
+            setMobileMenuOpen(false);
+            setPage('sundaySchool');
+          }}
+        >
+          <Calendar size={19} />
+          <span>{lang === 'am' ? 'ትምህርት' : 'School'}</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-tab-btn ${mobileMenuOpen ? 'active' : ''}`}
+          onClick={() => setMobileMenuOpen((prev) => !prev)}
+        >
+          <LayoutGrid size={19} />
+          <span>{lang === 'am' ? 'ተጨማሪ' : 'More'}</span>
+        </button>
+      </nav>
     </div>
   );
 }
